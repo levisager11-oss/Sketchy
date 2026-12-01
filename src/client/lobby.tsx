@@ -2,7 +2,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { plan } from "../shared/plan";
 import type { Settings, View } from "../shared/room";
-import { TOPICS } from "../shared/words";
+import { TOPICS, cleanOwn } from "../shared/words";
 import { Avatar } from "./avatar";
 import { Feed, SayBox } from "./chat";
 import { GameMenu } from "./game";
@@ -24,7 +24,8 @@ function Seg<T extends string | number>({ value, options, onPick, disabled }: { 
 function OwnWords({ set, onClose }: { set: Settings; onClose: () => void }) {
   const [text, setText] = useState(set.own.join(", "));
   const [only, setOnly] = useState(set.ownOnly);
-  const words = text.split(/[,;\n]+/).map((w) => w.trim()).filter(Boolean);
+  // Counted as the room will take them: letters only, no doubles.
+  const words = cleanOwn(text.split(/[,;\n]+/));
   return (
     <Modal title={t("own.title")} onClose={onClose}>
       <p class="hint">{t("own.hint")}</p>
@@ -152,6 +153,16 @@ export function Lobby({ v, layout }: { v: View; layout: Layout }) {
           ) : <p class="hint">{t("lobby.waitHost", { name: a.who[v.host]?.name ?? "" })}</p>}
         </div>
         {!v.pub && <div class="card"><SettingsPanel v={v} /></div>}
+        {v.pub && (
+          <div class="card">
+            <h3>{t("help.title")}</h3>
+            <ul class="help">
+              {([["pen", "help.draw"], ["chat", "help.guess"], ["clock", "help.fast"], ["bolt", "help.twist"]] as const).map(([icon, key]) => (
+                <li key={key}><Icon n={icon} /> <span>{t(key)}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div class="side">
         <Feed />

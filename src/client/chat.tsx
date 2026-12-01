@@ -85,6 +85,9 @@ export function SayBox({ guessing, lang, onSay, hint }: { guessing: boolean; lan
     if (onSay) onSay(s); else send({ t: "say", x: s });
     setText("");
   };
+  const field = useRef<HTMLInputElement>(null);
+  // On a computer the guess can be typed the moment the drawing starts.
+  useEffect(() => { if (guessing && !isTouch) field.current?.focus(); }, [guessing]);
   const native = (on: boolean) => { save({ nativeKeys: on }); sfx.click(); bump((n) => n + 1); touch(); };
   if (own) {
     return (
@@ -106,7 +109,7 @@ export function SayBox({ guessing, lang, onSay, hint }: { guessing: boolean; lan
         <button type="button" class="ib" onClick={() => native(false)} aria-label={t("keys.own")}><Icon n="keys" /></button>
       )}
       <input
-        value={text} maxLength={80} enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck={false}
+        ref={field} value={text} maxLength={80} enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck={false}
         placeholder={guessing ? hint || t("say.guess") : app.view?.phase === "draw" ? t("say.hush") : t("say.chat")}
         onInput={(e) => setText((e.target as HTMLInputElement).value)}
       />

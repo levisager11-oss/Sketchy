@@ -222,6 +222,14 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
     const out = () => { if (!line && !shape) clear(); };
     const cancel = () => { end(); shape = null; clear(); };
 
+    // Ctrl+Z and Ctrl+Y (or Shift+Ctrl+Z), as everywhere.
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || (e.target as HTMLElement | null)?.tagName === "INPUT") return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey && rules.undo) { e.preventDefault(); undo(); }
+      else if ((k === "y" || (k === "z" && e.shiftKey)) && rules.undo) { e.preventDefault(); redo(); }
+    };
+    window.addEventListener("keydown", key);
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
@@ -230,6 +238,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
     return () => {
       end();
       clear();
+      window.removeEventListener("keydown", key);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);

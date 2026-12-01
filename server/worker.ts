@@ -159,6 +159,8 @@ export class Room extends DurableObject<Env> {
     await this.load();
     if (!this.core) return;
     const now = Date.now();
+    // A connection that never said hello holds no place.
+    if (this.core.empty) for (const ws of this.ctx.getWebSockets()) { try { ws.close(4000, "idle"); } catch { /* gone */ } }
     this.core.tick(now);
     await this.sync(now);
   }

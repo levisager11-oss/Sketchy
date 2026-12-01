@@ -137,7 +137,7 @@ export function Solo({ layout }: { layout: Layout }) {
   const mask = d ? [...d.answer].map((ch, i) => (!/\p{L}/u.test(ch) || d.shown.includes(i) || stage !== "play" ? ch : "_")).join("") : "";
 
   return (
-    <div class={`solo ${layout.mode} ${playing && stage === "play" ? "typing" : ""}`}>
+    <div class={`solo ${layout.mode} ${playing ? "typing" : ""}`}>
       <div class="top">
         <button class="ib" onClick={goHome} aria-label={t("back")}><Icon n="back" /></button>
         <div class="lives" aria-label={t("solo.lives", { n: r.lives })}>
@@ -187,7 +187,7 @@ export function Solo({ layout }: { layout: Layout }) {
             {d && stage !== "load" ? (stage === "play" ? <Blanks mask={mask} /> : <span class={`word ${stage === "hit" ? "got" : "shown"}`}>{d.answer}</span>) : <span class="hint">…</span>}
             {note && <em>{note === "close" ? t("solo.close") : t("solo.nope")}</em>}
           </div>
-          {stage === "play" && <SayBox guessing lang={lang()} onSay={guess} hint={t("solo.type")} />}
+          <SayBox guessing lang={lang()} onSay={guess} hint={t("solo.type")} />
         </div>
       )}
       {menu && <GameMenu v={null} onClose={() => setMenu(false)} />}
