@@ -7,7 +7,6 @@ import { Key, lang, onLang, t } from "./i18n";
 import { Conn, connect, quick, randomCode, waitForPlayers } from "./net";
 import { Painter } from "./paint";
 import { sfx } from "./sound";
-import { saved } from "./store";
 import { toki } from "./toki";
 
 /** The sheet of the room: the one drawing everyone looks at. */
@@ -72,7 +71,7 @@ export const now = () => Date.now() + offset;
 /** How far into the turn the player guessed the word (-1: not yet). */
 let guessedAt = -1;
 
-export function send(m: ClientMsg) { conn?.send(m); }
+export function send(m: ClientMsg): boolean { return conn?.send(m) ?? false; }
 
 export function enter(code: string, opt: { create?: boolean; pub?: boolean } = {}) {
   conn?.close();
@@ -127,7 +126,7 @@ function onMsg(m: ServerMsg) {
     case "chat":
       app.chat.push(m.c);
       if (app.chat.length > 160) app.chat.splice(0, app.chat.length - 160);
-      if (m.c.e === "ok" && m.c.from !== saved.pid) sfx.ding();
+      if (m.c.e === "ok" && m.c.from !== app.view?.me) sfx.ding();
       if (m.c.e === "close") sfx.close();
       break;
     case "ops": sheet.set(m.o); return;
@@ -204,6 +203,7 @@ export function bestShot(shots: Shot[]): Shot | null {
 
 let waiter: { later(): void; close(): void } | null = null;
 let offerTimer = 0;
+let snooze = 0;
 
 function locked(secs: number) {
   stopSearch();
@@ -228,8 +228,11 @@ export async function playNow() {
 /** Tells the lobby this player would like company (while they play alone). */
 export function search() {
   stopSearch();
+  snooze = 0;
   app.searching = true;
   waiter = waitForPlayers(lang(), (code) => {
+    // "Not now" holds for a while, also when the connection to the lobby was made anew.
+    if (Date.now() < snooze) return;
     app.offer = { code, until: Date.now() + 20000 };
     sfx.offer();
     clearTimeout(offerTimer);
@@ -247,6 +250,7 @@ export function acceptOffer() {
 export function declineOffer() {
   clearTimeout(offerTimer);
   if (!app.offer) return;
+  snooze = Date.now() + 90000;
   waiter?.later();
   app.offer = null;
   touch();

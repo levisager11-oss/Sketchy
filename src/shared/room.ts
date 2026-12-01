@@ -18,6 +18,8 @@ export const PICK_MS = 15000, REVEAL_MS = 7000, END_MS = 30000, COUNT_MS = 6000;
 export const MAX_PRIVATE = 16, MAX_PUBLIC = 8;
 /** How long a player who lost the connection keeps their place. */
 const GONE_IDLE = 15000, GONE_GAME = 60000, DRAWER_GONE = 10000;
+/** A guesser who is away this long is no longer waited for when everyone else has the word. */
+const AWAY_SKIP = 8000;
 
 export interface Player {
   id: string;
@@ -40,6 +42,10 @@ export interface Player {
   kv: string[];
   /** When they last wrote (against flooding) */
   said: number[];
+  /** Who shares a connection with whom: votes from one group count once (quick play) */
+  grp?: string;
+  /** When they last changed their thumb */
+  liked?: number[];
 }
 
 export interface Result {
@@ -99,6 +105,8 @@ export interface RoomState {
   lv: number;
   twist: Twist | null;
   lastTwist: boolean;
+  /** The twist that came up last, so the next one is another */
+  twistBefore: string;
   start: number;
   /** When the current phase ends (0: it waits for someone) */
   until: number;
@@ -156,7 +164,8 @@ export type ClientMsg =
   | { t: "pick"; i: number }
   | { t: "say"; x: string }
   | { t: "op"; o: Op }
-  | { t: "pt"; p: number[] }
+  /** i: the number of the line these points belong to, so they never land on another one */
+  | { t: "pt"; p: number[]; i?: number }
   | { t: "undo" }
   | { t: "like"; v: number }
   | { t: "kick"; id: string }
@@ -189,7 +198,7 @@ export function defaults(lang: Lang, pub: boolean): Settings {
 export function newRoom(code: string, pub: boolean, lang: Lang): RoomState {
   return {
     code, pub, host: "", phase: "lobby", players: [], seq: 1, banned: [], set: defaults(lang, pub),
-    game: 0, round: 0, rounds: 0, secs: 0, turn: 0, drawer: "", opts: [], word: "", lv: 1, twist: null, lastTwist: false,
+    game: 0, round: 0, rounds: 0, secs: 0, turn: 0, drawer: "", opts: [], word: "", lv: 1, twist: null, lastTwist: false, twistBefore: "",
     start: 0, until: 0, hints: [], hintAt: [], used: [], result: null, gallery: [], chatSeq: 1, log: [],
   };
 }
@@ -232,6 +241,7 @@ export class RoomCore {
   strikes: Strike[] = [];
   /** Players taken out of the room: their connections are closed */
   gone: { id: string; why: string }[] = [];
+  private resynced = 0;
 
   constructor(public s: RoomState, public ops: Op[] = [], private rnd: () => number = Math.random) {}
 
@@ -254,13 +264,14 @@ export class RoomCore {
 
   // ----- coming and going -----
 
-  join(id: string, rawName: unknown, av: unknown, now: number): string {
+  join(id: string, rawName: unknown, av: unknown, now: number, grp = ""): string {
     const s = this.s;
     let p = this.find(id);
     const name = this.freeName(goodName(rawName) || "Player", id);
     const avatar = okAvatar(av) ? av : "";
     if (p) {
       p.on = true; p.off = 0;
+      if (grp) p.grp = grp;
       if (p.name !== name || p.av !== avatar) { p.name = name; p.av = avatar; }
     } else {
       if (s.banned.includes(id)) return "banned";
@@ -268,7 +279,7 @@ export class RoomCore {
       p = {
         id, name, av: avatar, seq: s.seq++, score: 0, on: true, off: 0,
         // Whoever joins during a round guesses at once and draws from the next round on.
-        drew: this.playing(), guessed: false, gain: 0, like: 0, kv: [], said: [],
+        drew: this.playing(), guessed: false, gain: 0, like: 0, kv: [], said: [], grp: grp || undefined,
       };
       s.players.push(p);
       if (!s.pub && !this.find(s.host)) s.host = id;
@@ -369,7 +380,12 @@ export class RoomCore {
       case "like": {
         if ((s.phase !== "draw" && s.phase !== "reveal") || id === s.drawer || !this.ops.length) return "";
         const v = m.v === 1 ? 1 : m.v === -1 ? -1 : 0;
-        if (p.like !== v) { p.like = v; this.dirty = true; }
+        if (p.like === v) return "";
+        p.liked = (p.liked ?? []).filter((t) => now - t < 5000);
+        if (p.liked.length >= 5) return "";
+        p.liked.push(now);
+        p.like = v;
+        this.dirty = true;
         return "";
       }
       case "kick": return this.kick(p, String(m.id), now);
@@ -399,14 +415,19 @@ export class RoomCore {
     if (q.kv.includes(p.id)) q.kv = q.kv.filter((v) => v !== p.id);
     else q.kv.push(p.id);
     this.dirty = true;
-    if (q.kv.length >= this.votesNeeded()) {
+    if (this.votes(q) >= this.votesNeeded()) {
       s.banned.push(q.id);
       this.strikes.push({ kind: "kick", id: q.id, by: p.id });
       this.remove(q, now, "voted");
     } else if (q.kv.includes(p.id)) {
-      this.chat({ k: "sys", e: "vote", n: q.name, x: `${q.kv.length}/${this.votesNeeded()}` });
+      this.chat({ k: "sys", e: "vote", n: q.name, x: `${this.votes(q)}/${this.votesNeeded()}` });
     }
     return "";
+  }
+
+  /** Votes against a player; several players on one connection count as one voice. */
+  private votes(q: Player): number {
+    return new Set(q.kv.map((v) => this.find(v)?.grp || v)).size;
   }
 
   /** More than half of the others, and never one player alone. */
@@ -455,10 +476,17 @@ export class RoomCore {
     if (guessers.length && guessers.every((p) => p.guessed)) this.endTurn("all", now);
   }
 
+  /** The drawer's sheet has something the room refused: send them the room's version (not too often). */
+  private resync(now: number) {
+    if (now - this.resynced < 1500) return;
+    this.resynced = now;
+    this.send(this.s.drawer, { t: "ops", o: this.ops });
+  }
+
   private draw(m: ClientMsg, now: number) {
     const s = this.s, ops = this.ops;
     if (m.t === "undo") {
-      if (!ops.length || s.twist?.id === "line" || s.twist?.id === "fade") return;
+      if (!ops.length || s.twist?.id === "line" || s.twist?.id === "fade") { this.resync(now); return; }
       ops.pop();
       this.opsDirty = true;
       this.out.push({ to: "", not: s.drawer, m: { t: "undo" } });
@@ -466,8 +494,10 @@ export class RoomCore {
     }
     if (m.t === "op") {
       const op = cleanOp(m.o, now - s.start);
-      if (!op || ops.length >= MAX_OPS || this.nums() + op.p.length > MAX_NUMS) return;
-      if (!twistAllows(s.twist, ops, op)) return;
+      if (!op || ops.length >= MAX_OPS || this.nums() + op.p.length > MAX_NUMS || !twistAllows(s.twist, ops, op)) {
+        this.resync(now);
+        return;
+      }
       ops.push(op);
       this.opsDirty = true;
       this.out.push({ to: "", not: s.drawer, m: { t: "op", o: op } });
@@ -476,10 +506,13 @@ export class RoomCore {
     if (m.t === "pt") {
       const last = ops[ops.length - 1];
       const pts = cleanPts(m.p, 400);
-      if (!last || last.k !== "s" || !pts || this.nums() + pts.length > MAX_NUMS) return;
+      if (!pts) return;
+      // Points for a line the room doesn't have (taken back meanwhile, or refused) are dropped.
+      const fits = !!last && last.k === "s" && (typeof m.i !== "number" || m.i === last.i);
+      if (!fits || this.nums() + pts.length > MAX_NUMS) { this.resync(now); return; }
       if (s.twist?.id === "ink") {
         const tail = [last.p[last.p.length - 2], last.p[last.p.length - 1], ...pts];
-        if (inkUsed(ops) + opLength({ ...last, p: tail }) > INK_BUDGET + 60) return;
+        if (inkUsed(ops) + opLength({ ...last, p: tail }) > INK_BUDGET + 60) { this.resync(now); return; }
       }
       for (const n of pts) last.p.push(n);
       this.opsDirty = true;
@@ -538,7 +571,7 @@ export class RoomCore {
   /** Thumbs given while the result was shown still count for the gallery. */
   private closeLikes() {
     const s = this.s, shot = s.gallery[s.gallery.length - 1];
-    if (!shot || shot.i !== s.turn - 1 || s.phase !== "reveal") return;
+    if (!shot || shot.i !== s.turn - 1 || s.phase !== "reveal" || !s.result) return;
     shot.ups = s.players.filter((p) => p.id !== shot.by && p.like === 1).length;
     shot.downs = s.players.filter((p) => p.id !== shot.by && p.like === -1).length;
   }
@@ -546,7 +579,17 @@ export class RoomCore {
   private nextTurn(now: number) {
     const s = this.s;
     this.closeLikes();
-    if (this.live().length < 2) { this.finish(now); return; }
+    if (this.live().length < 2) {
+      // Someone is only away for a moment (their place is kept): the game waits for them.
+      if (s.players.length >= 2) {
+        if (s.phase !== "reveal") { s.phase = "reveal"; s.result = null; s.drawer = ""; s.word = ""; s.opts = []; }
+        s.until = now + 2000;
+        this.dirty = true;
+        return;
+      }
+      this.finish(now);
+      return;
+    }
     const waiting = () => this.live().filter((p) => !p.drew).sort((a, b) => a.seq - b.seq);
     let next = waiting()[0];
     if (!next) {
@@ -563,7 +606,10 @@ export class RoomCore {
     const odds = s.set.twists === "all" ? 1 : s.set.twists === "some" && !s.lastTwist ? 0.25 : 0;
     s.twist = null;
     if (this.rnd() < odds) {
-      const id = TWISTS[Math.floor(this.rnd() * TWISTS.length)];
+      // Not the same twist twice in a row.
+      const pool = TWISTS.filter((id) => id !== s.twistBefore);
+      const id = pool[Math.floor(this.rnd() * pool.length)];
+      s.twistBefore = id;
       s.twist = id === "duo" ? { id, c: DUO[Math.floor(this.rnd() * DUO.length)] } : { id };
     }
     s.opts = choices(s.set, s.used, this.rnd);
@@ -630,6 +676,11 @@ export class RoomCore {
       } else if (s.phase === "draw") {
         if (d && !d.on && now - d.off >= DRAWER_GONE) { this.endTurn("left", now); continue; }
         if (now >= s.until) { this.endTurn("time", now); continue; }
+        const missing = s.players.filter((p) => p.id !== s.drawer && !p.guessed);
+        if (missing.length && s.players.some((p) => p.guessed) && missing.every((p) => !p.on && now - p.off >= AWAY_SKIP)) {
+          this.endTurn("all", now);
+          continue;
+        }
         if (s.hintAt.length && now >= s.hintAt[0]) {
           s.hintAt.shift();
           const hidden = [...s.word].map((ch, i) => (isLetter(ch) && !s.hints.includes(i) ? i : -1)).filter((i) => i >= 0);
@@ -667,6 +718,7 @@ export class RoomCore {
       if (p.on) continue;
       times.push(p.off + (idle ? GONE_IDLE : GONE_GAME));
       if (p.id === s.drawer && s.phase === "draw") times.push(p.off + DRAWER_GONE);
+      else if (s.phase === "draw" && !p.guessed) times.push(p.off + AWAY_SKIP);
       if (p.id === s.drawer && s.phase === "pick") times.push(p.off + DRAWER_GONE / 2);
     }
     if (!times.length) return 0;
@@ -685,7 +737,7 @@ export class RoomCore {
       code: s.code, pub: s.pub, phase: s.phase, host: s.host, me: id, game: s.game, set: s.set,
       plan: this.playing() || s.phase === "end" ? { rounds: s.rounds, secs: s.secs, est: 0 } : plan(s.set.minutes, this.live().length),
       round: s.round, rounds: s.rounds, secs: s.secs, turn: s.turn,
-      ps: s.players.map((p) => ({ id: p.id, score: p.score, on: p.on, drew: p.drew, guessed: p.guessed, gain: p.gain, kv: p.kv.length })),
+      ps: s.players.map((p) => ({ id: p.id, score: p.score, on: p.on, drew: p.drew, guessed: p.guessed, gain: p.gain, kv: this.votes(p) })),
       drawer: s.drawer, mask: letters, lv: s.lv, twist: s.twist,
       start: s.start, until: s.until, now,
       ups: others.filter((p) => p.like === 1).length, downs: others.filter((p) => p.like === -1).length,

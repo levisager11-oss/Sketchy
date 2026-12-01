@@ -243,6 +243,56 @@ describe("a game", () => {
   });
 });
 
+describe("players who are away for a moment", () => {
+  it("are waited for at the end of a turn instead of ending a game of two", () => {
+    const t = new Table();
+    t.start("a", "b");
+    t.do("a", { t: "op", o: stroke([1, 1, 9, 9]) });
+    // The phone locks a few seconds before the turn is over.
+    t.pass(t.core.s.secs * 1000 - 3000);
+    t.core.drop("b", t.now);
+    t.pass(3000);
+    expect(t.core.s.phase).toBe("reveal");
+    t.pass(REVEAL_MS);
+    t.pass(5000);
+    expect(t.core.s.phase).toBe("reveal");
+    t.join("b");
+    t.pass(2100);
+    expect(t.core.s.phase).toBe("pick");
+    expect(t.core.s.drawer).toBe("b");
+  });
+  it("end the game when they don't come back", () => {
+    const t = new Table();
+    t.start("a", "b");
+    t.do("a", { t: "op", o: stroke([1, 1, 9, 9]) });
+    // The phone locks a few seconds before the turn is over.
+    t.pass(t.core.s.secs * 1000 - 3000);
+    t.core.drop("b", t.now);
+    t.pass(3000);
+    for (let i = 0; i < 40 && t.core.s.phase !== "end"; i++) t.pass(2000);
+    expect(t.core.s.phase).toBe("end");
+    expect(t.core.find("b")).toBeUndefined();
+  });
+  it("don't hold up a turn when everyone else has the word", () => {
+    const t = new Table();
+    t.start("a", "b", "c");
+    t.do("b", { t: "say", x: t.core.s.word });
+    t.core.drop("c", t.now);
+    t.pass(4000);
+    expect(t.core.s.phase).toBe("draw");
+    t.pass(4100);
+    expect(t.core.s.phase).toBe("reveal");
+    expect(t.view("b").result?.why).toBe("all");
+  });
+  it("still get their time when nobody has guessed yet", () => {
+    const t = new Table();
+    t.start("a", "b", "c");
+    t.core.drop("c", t.now);
+    t.pass(20000);
+    expect(t.core.s.phase).toBe("draw");
+  });
+});
+
 describe("drawing", () => {
   it("passes strokes on to the others and keeps them for latecomers", () => {
     const t = new Table();
@@ -258,6 +308,29 @@ describe("drawing", () => {
     t.do("a", { t: "undo" });
     expect(t.core.ops).toHaveLength(0);
     expect(t.got("b", "undo")).toHaveLength(1);
+  });
+  it("never glues points onto another line, and shows the drawer what the room really has", () => {
+    const t = new Table();
+    t.start("a", "b");
+    t.do("a", { t: "op", o: { ...stroke([10, 10, 20, 20]), i: 1 } });
+    t.do("a", { t: "op", o: { ...stroke([50, 50, 60, 60]), i: 2 } });
+    t.do("a", { t: "undo" });
+    // Points of the line that was just taken back arrive late.
+    t.do("a", { t: "pt", p: [70, 70], i: 2 });
+    expect(t.core.ops).toHaveLength(1);
+    expect(t.core.ops[0].p).toEqual([10, 10, 20, 20]);
+    expect(t.got("a", "ops").length).toBeGreaterThan(1);
+    t.do("a", { t: "pt", p: [30, 30], i: 1 });
+    expect(t.core.ops[0].p).toEqual([10, 10, 20, 20, 30, 30]);
+    expect(t.got("b", "pt")).toHaveLength(1);
+  });
+  it("doesn't let thumbs be flipped without end", () => {
+    const t = new Table();
+    t.start("a", "b");
+    t.do("a", { t: "op", o: stroke([10, 10, 20, 20]) });
+    for (let i = 0; i < 20; i++) t.do("b", { t: "like", v: i % 2 ? -1 : 1 });
+    expect(t.core.find("b")!.liked).toHaveLength(5);
+    expect(t.core.find("b")!.like).toBe(1);
   });
   it("ignores drawing by anyone but the drawer, and nonsense", () => {
     const t = new Table();
@@ -377,6 +450,16 @@ describe("removing players", () => {
     t.do("c", { t: "kick", id: "e" });
     expect(t.core.find("e")).toBeUndefined();
     expect(t.core.strikes).toEqual([{ kind: "kick", id: "e", by: "c" }]);
+  });
+  it("counts the votes of players on one connection as one", () => {
+    const t = new Table(true);
+    t.core.join("a", "a", "", t.now, "net1"); t.core.join("b", "b", "", t.now, "net1"); t.core.join("c", "c", "", t.now, "net1");
+    t.core.join("d", "d", "", t.now, "net2"); t.core.join("victim", "v", "", t.now, "net3");
+    t.do("a", { t: "kick", id: "victim" }); t.do("b", { t: "kick", id: "victim" }); t.do("c", { t: "kick", id: "victim" });
+    expect(t.core.find("victim")).toBeTruthy();
+    expect(t.view("a").ps.find((p) => p.id === "victim")!.kv).toBe(1);
+    t.do("d", { t: "kick", id: "victim" });
+    expect(t.core.find("victim")).toBeTruthy();
   });
   it("never lets one player remove the only other one", () => {
     const t = new Table(true);

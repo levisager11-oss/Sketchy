@@ -82,7 +82,8 @@ export function SayBox({ guessing, lang, onSay, hint }: { guessing: boolean; lan
   const say = (x: string) => {
     const s = x.trim();
     if (!s) return;
-    if (onSay) onSay(s); else send({ t: "say", x: s });
+    // Without a connection the words stay in the box instead of getting lost.
+    if (onSay) onSay(s); else if (!send({ t: "say", x: s })) return;
     setText("");
   };
   const field = useRef<HTMLInputElement>(null);

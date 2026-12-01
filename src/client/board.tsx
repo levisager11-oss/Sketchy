@@ -14,6 +14,10 @@ export const brush = { tool: "pen" as Tool, colour: saved.colour, size: saved.si
 let undone: Op[] = [];
 /** On a one-line turn: the line has been drawn. */
 let lineDone = false;
+/** A line or shape is being drawn right now (then nothing is taken back or wiped under the pen). */
+let busy = false;
+/** Every freehand line gets a number of its own. */
+let nextLine = 1;
 
 /** A new turn: a fresh sheet for the drawer. */
 export function resetBrush() {
@@ -32,6 +36,7 @@ function commit(op: Op) {
 }
 
 export function undo() {
+  if (busy) return;
   const op = sheet.undo();
   if (!op) return;
   undone.push(op);
@@ -40,22 +45,25 @@ export function undo() {
 }
 
 export function redo() {
+  if (busy) return;
   const op = undone.pop();
   if (!op) return;
   // A long line goes back in pieces, as it was drawn.
-  const head = { ...op, p: op.k === "s" ? op.p.slice(0, 400) : op.p.slice(), t: turnTime() };
+  const id = nextLine++;
+  const head: Op = { ...op, p: op.k === "s" ? op.p.slice(0, 400) : op.p.slice(), t: turnTime() };
+  if (op.k === "s") head.i = id;
   sheet.add({ ...head, p: head.p.slice() });
   send({ t: "op", o: head });
   for (let i = 400; op.k === "s" && i < op.p.length; i += 400) {
     const part = op.p.slice(i, i + 400);
     sheet.extend(part);
-    send({ t: "pt", p: part });
+    send({ t: "pt", p: part, i: id });
   }
   touch();
 }
 
 export function clearSheet() {
-  if (!sheet.ops.length || sheet.ops[sheet.ops.length - 1].k === "x") return;
+  if (busy || !sheet.ops.length || sheet.ops[sheet.ops.length - 1].k === "x") return;
   commit({ k: "x", c: "", w: 0, p: [], t: turnTime() });
   sfx.page();
 }
@@ -100,6 +108,10 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
     let line: { x: number; y: number; lx: number; ly: number; batch: number[]; ink: number } | null = null;
     let shape: { k: "l" | "r" | "e"; x: number; y: number } | null = null;
     let timer = 0;
+    /** The finger (or mouse) that draws; a second one on the sheet is ignored. */
+    let pointer = -1;
+    /** The number of the line being drawn: its points carry it, so the room knows where they belong. */
+    let lineId = 0;
 
     const pos = (e: PointerEvent): [number, number] => {
       const r = el.getBoundingClientRect();
@@ -110,7 +122,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
     const flush = () => {
       timer = 0;
       if (!line || !line.batch.length) return;
-      send({ t: "pt", p: line.batch });
+      send({ t: "pt", p: line.batch, i: lineId });
       line.batch = [];
     };
     const point = (x: number, y: number) => {
@@ -132,6 +144,8 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       clearTimeout(timer);
       flush();
       line = null;
+      busy = false;
+      pointer = -1;
       if (twist?.id === "line") lineDone = true;
       touch();
     };
@@ -149,6 +163,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       if (e.button > 0 || line || shape) return;
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
+      pointer = e.pointerId;
       const [x, y] = pos(e), tool = brush.tool, time = turnTime();
       if (tool === "pipette") {
         const c = sheet.colourAt(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y)));
@@ -165,16 +180,20 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       }
       if (tool === "line" || tool === "rect" || tool === "ellipse") {
         shape = { k: tool === "line" ? "l" : tool === "rect" ? "r" : "e", x: Math.round(x), y: Math.round(y) };
+        busy = true;
         return;
       }
       if (twist?.id === "line" && (lineDone || sheet.ops.length)) return;
       const used = twist?.id === "ink" ? inkUsed(sheet.ops) : 0;
       if (used >= INK_BUDGET) return;
       const rx = Math.round(x), ry = Math.round(y);
-      commit({ k: "s", c: tool === "eraser" ? PAPER : brush.colour, w: brush.size, p: [rx, ry], t: time });
+      lineId = nextLine++;
+      commit({ k: "s", c: tool === "eraser" ? PAPER : brush.colour, w: brush.size, p: [rx, ry], t: time, i: lineId });
       line = { x, y, lx: rx, ly: ry, batch: [], ink: used };
+      busy = true;
     };
     const move = (e: PointerEvent) => {
+      if ((line || shape) && e.pointerId !== pointer) return;
       const [x, y] = pos(e);
       if (line) {
         const list = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [];
@@ -203,6 +222,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       if (e.pointerType === "mouse") ring(x, y);
     };
     const up = (e: PointerEvent) => {
+      if (e.pointerId !== pointer) return;
       const [x, y] = pos(e);
       if (line) {
         // The very end of the line is where the finger really was.
@@ -212,6 +232,8 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       if (shape) {
         const s = shape;
         shape = null;
+        busy = false;
+        pointer = -1;
         clear();
         const op: Op = { k: s.k, c: brush.colour, w: brush.size, p: [s.x, s.y, Math.round(x), Math.round(y)], t: turnTime() };
         if (Math.hypot(op.p[2] - s.x, op.p[3] - s.y) < 3) return;
@@ -220,7 +242,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       }
     };
     const out = () => { if (!line && !shape) clear(); };
-    const cancel = () => { end(); shape = null; clear(); };
+    const cancel = (e: PointerEvent) => { if (e.pointerId !== pointer) return; end(); shape = null; busy = false; pointer = -1; clear(); };
 
     // Ctrl+Z and Ctrl+Y (or Shift+Ctrl+Z), as everywhere.
     const key = (e: KeyboardEvent) => {
@@ -237,6 +259,8 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
     el.addEventListener("pointerleave", out);
     return () => {
       end();
+      shape = null;
+      busy = false;
       clear();
       window.removeEventListener("keydown", key);
       el.removeEventListener("pointerdown", down);

@@ -7,7 +7,8 @@ export const SERVER: string = import.meta.env.VITE_SERVER || "ws://localhost:878
 const HTTP = SERVER.replace(/^ws/, "http");
 
 export interface Conn {
-  send(msg: ClientMsg): void;
+  /** false when there is no connection right now (the message is not kept) */
+  send(msg: ClientMsg): boolean;
   close(): void;
 }
 export interface Handlers {
@@ -62,7 +63,11 @@ export function connect(code: string, opt: { create?: boolean; pub?: boolean; la
   open();
 
   return {
-    send(msg) { if (ws?.readyState === 1) ws.send(JSON.stringify(msg)); },
+    send(msg) {
+      if (ws?.readyState !== 1) return false;
+      ws.send(JSON.stringify(msg));
+      return true;
+    },
     close() {
       closed = true;
       clearInterval(ping); clearTimeout(retry);
@@ -103,8 +108,10 @@ export function waitForPlayers(lang: Lang, found: (code: string) => void, locked
         if (m.t === "err" && String(m.e).startsWith("locked:")) { closed = true; locked(Number(String(m.e).slice(7)) || 60); }
       } catch { /* not for us */ }
     };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
       clearInterval(ping);
+      // Another tab of this browser is waiting now: one is enough.
+      if (e.code === 4001) closed = true;
       if (closed || ++tries > 6) return;
       retry = window.setTimeout(open, 1500 * tries);
     };

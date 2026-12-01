@@ -35,6 +35,8 @@ export interface Op {
   w: number;
   p: number[];
   t: number;
+  /** A freehand line's number, so points sent after it find the line they belong to */
+  i?: number;
 }
 
 export type TwistId = "line" | "ink" | "fade" | "mirror" | "duo";
@@ -72,7 +74,9 @@ export function cleanOp(raw: unknown, t: number): Op | null {
   if (!(w >= 1 && w <= 48)) return null;
   if (k === "s") {
     const p = cleanPts(o.p, 600);
-    return p ? { k, c: o.c, w, p, t } : null;
+    if (!p) return null;
+    const i = Math.round(Number(o.i));
+    return i >= 0 && i < 1e9 ? { k, c: o.c, w, p, t, i } : { k, c: o.c, w, p, t };
   }
   if (k === "l" || k === "r" || k === "e") {
     const p = cleanPts(o.p, 4);

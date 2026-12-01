@@ -26,6 +26,15 @@ async function addressKey(req: Request): Promise<string> {
   return "a:" + Array.from(new Uint8Array(hash).slice(0, 9), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * The id a player has in a room, made from the secret id of their browser. Everyone in a room
+ * sees each other's ids; the secret one never leaves the server, so nobody can pose as another.
+ */
+async function publicId(pid: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`sketchy:player:${pid}`));
+  return Array.from(new Uint8Array(hash).slice(0, 10), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -60,6 +69,8 @@ export class Room extends DurableObject<Env> {
   private stateDirty = false;
   private alarmAt = 0;
   private told = { n: -1, at: 0 };
+  /** Messages per connection in the running second */
+  private pace = new WeakMap<WebSocket, { t: number; n: number }>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -79,13 +90,14 @@ export class Room extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
     const code = url.pathname.split("/").pop()!.toUpperCase();
-    const pid = url.searchParams.get("pid") ?? "";
+    const secret = url.searchParams.get("pid") ?? "";
     const create = url.searchParams.get("create") === "1";
-    if (!PID.test(pid)) return refuse("bad");
+    if (!PID.test(secret)) return refuse("bad");
+    const pid = await publicId(secret);
     await this.load();
     const ik = await addressKey(req);
     // Left empty a moment ago and not cleared away yet: that room is over.
-    if (this.core?.empty && !this.joined().length) await this.clear();
+    if (this.core?.empty && !this.ctx.getWebSockets().length) await this.clear();
     if (!this.core) {
       if (!create) return refuse("no_room");
       this.core = new RoomCore(newRoom(code, url.searchParams.get("pub") === "1", lang(url.searchParams.get("lang"))));
@@ -106,8 +118,16 @@ export class Room extends DurableObject<Env> {
 
   async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer) {
     if (typeof data !== "string" || data.length > 9000) return;
+    // Nobody draws or types faster than this: the rest of a flood is dropped.
+    const now0 = Date.now(), seen = this.pace.get(ws);
+    if (!seen || now0 - seen.t >= 1000) this.pace.set(ws, { t: now0, n: 1 });
+    else if (++seen.n > 50) return;
     await this.load();
-    if (!this.core) return;
+    if (!this.core) {
+      // The room was cleared away between connecting and saying hello.
+      try { ws.send(JSON.stringify({ t: "err", e: "no_room", fatal: true })); ws.close(4000, "no_room"); } catch { /* gone already */ }
+      return;
+    }
     const [pid] = this.ctx.getTags(ws);
     const tag = (ws.deserializeAttachment() ?? {}) as Tag;
     let msg: ClientMsg;
@@ -115,7 +135,8 @@ export class Room extends DurableObject<Env> {
     if (!msg || typeof msg !== "object") return;
     const now = Date.now();
     if (msg.t === "hi") {
-      const err = this.core.join(pid, msg.name, msg.av, now);
+      if (tag.in) return;
+      const err = this.core.join(pid, msg.name, msg.av, now, tag.ik);
       if (err) {
         try { ws.send(JSON.stringify({ t: "err", e: err, fatal: true })); ws.close(4000, err); } catch { /* gone already */ }
         await this.sync(now);
@@ -185,9 +206,10 @@ export class Room extends DurableObject<Env> {
     const s = core.s;
     // Players voted out or reported: the lobby keeps count (with the address key, so a fresh
     // browser doesn't lift a lock).
+    const keyOf = (id: string) => (this.ctx.getWebSockets(id).map((ws) => (ws.deserializeAttachment() ?? {}) as Tag)[0] ?? {}).ik ?? "";
     for (const k of core.strikes.splice(0)) {
-      const ik = (this.ctx.getWebSockets(k.id).map((ws) => (ws.deserializeAttachment() ?? {}) as Tag)[0] ?? {}).ik ?? "";
-      this.ctx.waitUntil(lobbyOf(this.env).strike(k.kind, k.id, k.by, ik));
+      // Three reports only lock someone when they come from three connections, not three tabs.
+      this.ctx.waitUntil(lobbyOf(this.env).strike(k.kind, k.id, keyOf(k.by) || k.by, keyOf(k.id)));
     }
     for (const g of core.gone.splice(0)) {
       for (const ws of this.ctx.getWebSockets(g.id)) {
@@ -213,9 +235,11 @@ export class Room extends DurableObject<Env> {
       }
     }
 
-    if (s.pub && (s.players.length !== this.told.n || now - this.told.at > 4 * 60000)) {
-      this.told = { n: s.players.length, at: now };
-      this.ctx.waitUntil(lobbyOf(this.env).report(s.code, s.set.lang, s.players.length));
+    // The lobby hears how many are really there (a full room counts as full even with someone away).
+    const there = s.players.length >= MAX_PUBLIC ? MAX_PUBLIC : core.live().length;
+    if (s.pub && (there !== this.told.n || now - this.told.at > 4 * 60000)) {
+      this.told = { n: there, at: now };
+      this.ctx.waitUntil(lobbyOf(this.env).report(s.code, s.set.lang, there));
     }
 
     // Nobody left (and nobody on the way in): the room and everything in it is deleted.
@@ -321,10 +345,11 @@ export class Lobby extends DurableObject<Env> {
 
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
-    const pid = url.searchParams.get("pid") ?? "";
+    const secret = url.searchParams.get("pid") ?? "";
     const lg = lang(url.searchParams.get("lang"));
     const json = (o: unknown) => new Response(JSON.stringify(o), { headers: { ...cors, "Content-Type": "application/json" } });
-    if (!PID.test(pid)) return new Response("bad", { status: 400, headers: cors });
+    if (!PID.test(secret)) return new Response("bad", { status: 400, headers: cors });
+    const pid = await publicId(secret);
     const core = await this.load(), now = Date.now();
     const wait = core.locked([pid, await addressKey(req)], now);
 
