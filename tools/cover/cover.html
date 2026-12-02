@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- The cover picture for Toki, drawn in the game's own style. tools/shots.mjs turns it into public/cover.jpg. -->
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Shantell; font-weight: 700; src: url(../../node_modules/@fontsource/shantell-sans/files/shantell-sans-latin-700-normal.woff2); }
+@font-face { font-family: Patrick; src: url(../../node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2); }
+html, body { margin: 0; }
+body {
+  width: 1280px; height: 720px; overflow: hidden; position: relative; color: #22222a; font-family: Patrick, sans-serif;
+  background-color: #fbf6ea;
+  background-image: linear-gradient(rgba(70,110,180,.15) 2px, transparent 2px), linear-gradient(90deg, rgba(70,110,180,.15) 2px, transparent 2px);
+  background-size: 40px 40px;
+}
+.sheet {
+  position: absolute; left: 70px; top: 96px; width: 600px; height: 450px; background: #fff; border: 5px solid #22222a;
+  border-radius: 8px 14px 10px 18px; box-shadow: 10px 12px 0 rgba(34,34,42,.2); transform: rotate(-3deg);
+}
+.tape { position: absolute; width: 150px; height: 38px; background: rgba(255,216,77,.75); border: 2px solid rgba(34,34,42,.25); }
+.logo { position: absolute; left: 706px; top: 70px; font: 700 124px Shantell; letter-spacing: -2px; transform: rotate(-2deg); }
+.tag { position: absolute; left: 722px; top: 252px; font-size: 44px; color: #6f6c66; transform: rotate(-2deg); }
+.bubble {
+  position: absolute; padding: 8px 24px 10px; background: #fff; border: 4px solid #22222a; font: 700 40px Shantell;
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; box-shadow: 5px 6px 0 rgba(34,34,42,.2);
+}
+.bubble.ok { background: #bfe8cd; }
+.face { position: absolute; width: 104px; height: 104px; background: #fff; border: 4px solid #22222a; border-radius: 50%; }
+.pts { position: absolute; font: 700 46px Shantell; color: #3fa66a; transform: rotate(-8deg); }
+.pal { position: absolute; left: 96px; top: 600px; display: flex; gap: 14px; transform: rotate(-3deg); }
+.pal i { width: 54px; height: 54px; border: 4px solid #22222a; border-radius: 46% 54% 50% 50% / 52% 48% 55% 45%; }
+</style>
+<div class="sheet">
+  <svg viewBox="0 0 600 450" width="600" height="450" fill="none" stroke="#22222a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- a cat, as someone would draw it in a minute -->
+    <path d="M212 318c-44 34-52 78-30 104h206c22-28 16-72-30-104" fill="#f6a94a"/>
+    <path d="M420 410c62 4 94-34 82-72s-50-30-44-2" />
+    <path d="M176 176l-18-86 78 44M424 176l20-86-80 44" fill="#f6a94a"/>
+    <path d="M186 214c-4-62 46-108 112-108s118 46 114 110-50 108-114 108-108-46-112-110z" fill="#f6a94a"/>
+    <path d="M254 196c0 12-2 22-2 22M346 196c0 12 2 22 2 22" stroke-width="16"/>
+    <path d="M290 246h20l-10 12zM300 258c-6 18-28 22-38 8M300 258c6 18 28 22 38 8"/>
+    <path d="M228 248l-70-14M228 264l-68 14M372 248l70-14M372 264l68 14" stroke-width="6"/>
+    <path d="M276 122l6 30M300 116v34M324 122l-6 30" stroke-width="7"/>
+    <path d="M252 350c20 10 40-10 60 0s40 10 46 0" stroke-width="7"/>
+  </svg>
+</div>
+<div class="tape" style="left: 300px; top: 62px; transform: rotate(-6deg);"></div>
+<svg style="position:absolute; left:706px; top:210px; transform: rotate(-2deg)" width="520" height="40" fill="none" stroke="#e5484d" stroke-width="10" stroke-linecap="round"><path d="M8 24c70-14 140 10 210-2s150-16 290 4"/></svg>
+<div class="logo">Sketchy</div>
+<div class="tag">One draws, the others guess.</div>
+
+<!-- three players and what they type -->
+<svg class="face" style="left: 740px; top: 356px;" viewBox="0 0 64 64" fill="none" stroke="#22222a" stroke-width="3" stroke-linecap="round"><path d="M14 20c6-10 30-10 36 0" stroke="#3b6fd4" stroke-width="7"/><path d="M24 30v3M40 30v3" stroke-width="4.5"/><path d="M24 42c4 5 12 5 16 0"/></svg>
+<div class="bubble" style="left: 860px; top: 350px; transform: rotate(2deg);">a tiger?</div>
+<svg class="face" style="left: 820px; top: 478px;" viewBox="0 0 64 64" fill="none" stroke="#22222a" stroke-width="3" stroke-linecap="round"><path d="M18 14l6 8 8-9 8 9 6-8" stroke="#e667a8" stroke-width="5"/><circle cx="24" cy="31" r="4"/><circle cx="40" cy="31" r="4"/><path d="M28 31h8"/><path d="M26 43h12"/></svg>
+<div class="bubble" style="left: 940px; top: 474px; transform: rotate(-2deg);">fox</div>
+<svg class="face" style="left: 720px; top: 592px;" viewBox="0 0 64 64" fill="none" stroke="#22222a" stroke-width="3" stroke-linecap="round"><path d="M32 12v-7" /><circle cx="32" cy="4" r="2" fill="#e5484d" stroke="#e5484d"/><path d="M21 30l4-3 4 3M35 30l4-3 4 3"/><path d="M22 40c4 9 16 9 20 0z" fill="#e5484d"/></svg>
+<div class="bubble ok" style="left: 840px; top: 586px; transform: rotate(-3deg);">CAT! ✓</div>
+<div class="pts" style="left: 1064px; top: 590px;">+320</div>
+
+<div class="pal"><i style="background:#e5484d"></i><i style="background:#f08a24"></i><i style="background:#f5c518"></i><i style="background:#3fa66a"></i><i style="background:#3b6fd4"></i></div>
+<!-- the pencil that drew it -->
+<svg style="position:absolute; left: 578px; top: 392px; transform: rotate(78deg); transform-origin: 0 0" width="360" height="60" stroke="#22222a" stroke-width="5" stroke-linejoin="round">
+  <path d="M0 30l52-22v44z" fill="#f7c8a8"/><path d="M0 30l16-7v14z" fill="#22222a"/>
+  <path d="M52 8h240v44H52z" fill="#f5c518"/><path d="M52 23h240M52 37h240" stroke-width="2.5" opacity=".35"/>
+  <path d="M292 8h26v44h-26z" fill="#cfcfd6"/><path d="M318 8h22a12 12 0 0112 12v20a12 12 0 01-12 12h-22z" fill="#e667a8"/>
+</svg>

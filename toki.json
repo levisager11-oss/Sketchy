@@ -1,0 +1,39 @@
+{
+  "title": "Sketchy",
+  "slug": "sketchy",
+  "description": "One draws, the others guess. Pick one of three words, draw it, and watch the guesses roll in: the faster someone gets it, the more points for both of you. Twist turns keep it silly (one single line, fading ink, mirrored strokes), the best drawings get a thumbs up and a place in the gallery. Open a room for up to 16 friends, press \"Play now\" for a quick game with other players, or guess doodles alone in the solo run.",
+  "description_de": "Einer zeichnet, die anderen raten. Wähle eines von drei Wörtern, zeichne es und sieh zu, wie die Tipps eintrudeln: Je schneller jemand draufkommt, desto mehr Punkte für euch beide. Twist-Züge sorgen für Chaos (nur eine Linie, verblassende Tinte, gespiegelte Striche), die besten Zeichnungen bekommen einen Daumen hoch und einen Platz in der Galerie. Öffne einen Raum für bis zu 16 Freunde, drücke „Jetzt spielen“ für eine schnelle Runde mit anderen, oder rate Kritzeleien allein im Solo-Lauf.",
+  "controls": "Draw with the mouse or your finger and pick colours and tools under the sheet. Type your guess and press Enter; on phones the game has its own keyboard.",
+  "controls_de": "Zeichne mit der Maus oder dem Finger und wähle Farben und Werkzeuge unter dem Blatt. Tippe deinen Tipp und drücke Enter; auf dem Handy hat das Spiel eine eigene Tastatur.",
+  "category": "other",
+  "engine": "Preact",
+  "version": "1.0.0",
+  "cover_image": "cover.jpg",
+  "screenshots": ["shots/1.webp", "shots/2.webp", "shots/3.webp", "shots/4.webp"],
+  "score_order": "high",
+  "score_format": "points",
+  "multiplayer": true,
+  "max_players": 16,
+  "achievements": [
+    { "id": "first-guess", "name": "Got it!", "name_de": "Erraten!", "description": "Guess a word in a game with others.", "description_de": "Errate ein Wort in einem Spiel mit anderen.", "icon": "💡" },
+    { "id": "first-drawing", "name": "Understood", "name_de": "Verstanden", "description": "Draw something that someone guesses.", "description_de": "Zeichne etwas, das jemand errät.", "icon": "✏️" },
+    { "id": "lightning", "name": "Lightning", "name_de": "Blitzmerker", "description": "Guess a word within 5 seconds.", "description_de": "Errate ein Wort innerhalb von 5 Sekunden.", "icon": "⚡" },
+    { "id": "crystal-clear", "name": "Crystal clear", "name_de": "Glasklar", "description": "Draw something that everyone guesses, with at least 3 guessers.", "description_de": "Zeichne etwas, das alle erraten, bei mindestens 3 Ratenden.", "icon": "🔮" },
+    { "id": "crowd-pleaser", "name": "Crowd pleaser", "name_de": "Publikumsliebling", "description": "Get 3 thumbs up for one drawing.", "description_de": "Bekomme 3 Daumen hoch für eine Zeichnung.", "icon": "👍" },
+    { "id": "best-drawing", "name": "Best drawing", "name_de": "Beste Zeichnung", "description": "Have the most liked drawing of a game.", "description_de": "Zeichne die beliebteste Zeichnung eines Spiels.", "icon": "👑" },
+    { "id": "twisted", "name": "Twisted", "name_de": "Verdreht", "description": "Draw a twist turn that someone guesses.", "description_de": "Zeichne einen Twist-Zug, den jemand errät.", "icon": "🌀" },
+    { "id": "hard-word", "name": "Tough nut", "name_de": "Harte Nuss", "description": "Draw a hard word that someone guesses.", "description_de": "Zeichne ein schweres Wort, das jemand errät.", "icon": "🌰" },
+    { "id": "first-win", "name": "First win", "name_de": "Erster Sieg", "description": "Win a game with others.", "description_de": "Gewinne ein Spiel mit anderen.", "icon": "🏆" },
+    { "id": "wins-10", "name": "Old hand", "name_de": "Alter Hase", "description": "Win 10 games.", "description_de": "Gewinne 10 Spiele.", "icon": "🎖️" },
+    { "id": "full-house", "name": "Full house", "name_de": "Volles Haus", "description": "Finish a game with 8 or more players.", "description_de": "Beende ein Spiel mit 8 oder mehr Spielern.", "icon": "🎉" },
+    { "id": "solo-10", "name": "Sharp eyes", "name_de": "Scharfe Augen", "description": "Guess 10 doodles in one solo run.", "description_de": "Errate 10 Kritzeleien in einem Solo-Lauf.", "icon": "👀" },
+    { "id": "solo-25", "name": "Doodle expert", "name_de": "Kritzel-Profi", "description": "Guess 25 doodles in one solo run.", "description_de": "Errate 25 Kritzeleien in einem Solo-Lauf.", "icon": "🎓" },
+    { "id": "sharp-eye", "name": "On a roll", "name_de": "In Fahrt", "description": "Guess 10 doodles in a row in a solo run.", "description_de": "Errate im Solo-Lauf 10 Kritzeleien hintereinander.", "icon": "🔥" }
+  ],
+  "boards": [
+    { "id": "", "name": "Solo run", "name_de": "Solo-Lauf" },
+    { "id": "party", "name": "Best game with others", "name_de": "Bestes Spiel mit anderen", "score_order": "high", "score_format": "points" },
+    { "id": "wins", "name": "Games won", "name_de": "Gewonnene Spiele", "score_order": "high", "score_format": "points" },
+    { "id": "doodles", "name": "Doodles in one solo run", "name_de": "Kritzeleien in einem Solo-Lauf", "score_order": "high", "score_format": "points" }
+  ]
+}
