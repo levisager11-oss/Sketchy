@@ -62,6 +62,17 @@ of quick play for a while (voted out of a room, or reported by three players).
 On Cloudflare's free plan this is good for roughly 80 to 100 games a day (the limit is the number
 of messages a drawing sends). The paid Workers plan lifts that.
 
+### Recording mode
+
+`?record=1&scene=<n>&seed=<number>` shows one scene playing by itself, for the daily promo videos
+of toki-clips (its `RECORDING.md` is the contract). A room runs inside the page with four computer
+players under the same rules as the room server (`RoomCore`); the player's own moves go through the
+real screen (typing guesses, picking a word, drawing with pen and paint bucket). The computer
+players draw doodles of the solo run and paint their closed parts (`src/client/record-art.ts`).
+Scenes: 0 guessing (a whole round, ending on the podium), 1 drawing, 2 a twist turn (one line or
+fading ink), 3 the solo run, 4 the podium and the gallery. The code is in `src/client/record.ts`
+and is only loaded with that parameter.
+
 ## Safety
 
 Quick play brings strangers together, so: names, guesses and chat go through a bad-word filter

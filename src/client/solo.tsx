@@ -32,6 +32,9 @@ function hintOrder(answer: string): number[] {
   return [letters[0], ...rest].slice(0, letters.length <= 3 ? 1 : Math.ceil(letters.length / 2));
 }
 
+/** The answers for the doodle on the sheet (the recording mode's player reads them). */
+export let soloAnswers: string[] = [];
+
 const fresh = (): Run => ({ n: 0, lives: 3, points: 0, guessed: 0, streak: 0, best: 0, used: new Set() });
 const BONUS = [1, 1, 1.25, 1.5];
 
@@ -78,6 +81,7 @@ export function Solo({ layout }: { layout: Layout }) {
       if (live.current !== "load") return;
       const strokes = unpackDoodle(list[Math.floor(Math.random() * list.length)]);
       const answer = answers(row)[0];
+      soloAnswers = answers(row);
       cur.current = { row, strokes, answer, limit: Math.max(15, 25 - r.n * 0.25) * 1000, elapsed: 0, shown: [], hints: hintOrder(answer), gain: 0 };
       setStage("play");
     } catch {
