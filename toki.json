@@ -8,6 +8,13 @@
   "category": "other",
   "engine": "Preact",
   "version": "1.0.0",
+  "update_title": "Sketchy is here",
+  "notes": [
+    "Draw and guess with up to 16 friends in a room, or press \"Play now\" for a quick game with other players",
+    "Twist turns: one single line, ink that runs out, fading ink, mirrored strokes, two colours",
+    "A gallery of every drawing at the end, with replay and save as picture",
+    "A solo run: guess doodles against the clock, with three lives"
+  ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.webp", "shots/2.webp", "shots/3.webp", "shots/4.webp"],
   "score_order": "high",
