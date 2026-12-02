@@ -6,10 +6,12 @@ import { App } from "./app";
 import { randomAvatar, randomName } from "./avatar";
 import { lang } from "./i18n";
 import { app, enter, openRoom, send, touch } from "./state";
+import { watchSafeArea } from "./safe";
 import { save, saved } from "./store";
 import { inviteCode, toki } from "./toki";
 
 document.documentElement.lang = lang();
+watchSafeArea();
 // Everyone starts with a face, so a room is never a row of blanks.
 if (!saved.av) save({ av: randomAvatar() });
 
