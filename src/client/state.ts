@@ -85,6 +85,15 @@ export function enter(code: string, opt: { create?: boolean; pub?: boolean } = {
     fatal(why) {
       conn = null;
       toki.room(null);
+      // Quick play sent the player to a room that filled up in the meantime: look for another.
+      if (why === "full" && opt.pub && quickTries < 2) {
+        quickTries++;
+        app.screen = "home";
+        app.view = null;
+        touch();
+        void playNow(true);
+        return;
+      }
       // Leaving on purpose just goes home; everything else is explained.
       if (why === "closed") { app.screen = "home"; app.view = null; } else app.fatal = why;
       touch();
@@ -201,6 +210,8 @@ export function bestShot(shots: Shot[]): Shot | null {
 
 // ----- quick play -----
 
+/** How often quick play has looked again because a room was full. */
+let quickTries = 0;
 let waiter: { later(): void; close(): void } | null = null;
 let offerTimer = 0;
 let snooze = 0;
@@ -211,8 +222,9 @@ function locked(secs: number) {
 }
 
 /** "Play now": into a room with others, or a solo run until someone else comes. */
-export async function playNow() {
+export async function playNow(again = false) {
   if (app.busy) return;
+  if (!again) quickTries = 0;
   app.busy = true;
   touch();
   const a = await quick(lang());
