@@ -36,7 +36,7 @@ describe("the doodle table", () => {
   const cats = readFileSync("tools/categories.txt", "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
   it("names real categories once, with answers in both languages", () => {
     const seen = new Set<string>();
-    expect(DOODLES.length).toBeGreaterThan(280);
+    expect(DOODLES.length).toBeGreaterThan(200);
     for (const [cat, en, de, tier] of DOODLES) {
       expect(cats, cat).toContain(cat);
       expect(seen.has(cat), cat).toBe(false);

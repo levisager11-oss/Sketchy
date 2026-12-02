@@ -7,10 +7,12 @@
   "controls_de": "Zeichne mit der Maus oder dem Finger und wähle Farben und Werkzeuge unter dem Blatt. Tippe deinen Tipp und drücke Enter; auf dem Handy hat das Spiel eine eigene Tastatur.",
   "category": "other",
   "engine": "Preact",
-  "version": "1.0.1",
-  "update_title": "Clear of the notch",
+  "version": "1.0.2",
+  "update_title": "An easier solo run",
   "notes": [
-    "On iPhones the game keeps clear of the notch, the rounded corners and the home bar, upright and on its side"
+    "Clearer doodles: the solo run now shows the drawings that are easiest to recognise, and the kinds nobody could tell apart are gone",
+    "More time per doodle, and more letters appear to help you",
+    "A small typo in a longer word still counts, and look-alikes share their names (a mug is also a cup)"
   ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.webp", "shots/2.webp", "shots/3.webp", "shots/4.webp"],
