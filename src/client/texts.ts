@@ -187,7 +187,7 @@ const en = {
   "offer.later": "Not now",
 
   "solo.title": "Solo run",
-  "solo.how": "A doodle is drawn. Type what it is before the time runs out. Fast answers and streaks give more points; a miss costs a life.",
+  "solo.how": "A doodle is drawn. Type what it is before the time runs out; letters appear to help you. Fast answers and streaks give more points, a miss costs a life.",
   "solo.start": "Start",
   "solo.best": "Your best: {n}",
   "solo.newBest": "A new best!",
@@ -415,7 +415,7 @@ const de: Record<Key, string> = {
   "offer.later": "Jetzt nicht",
 
   "solo.title": "Solo-Lauf",
-  "solo.how": "Eine Kritzelei entsteht. Tippe, was es ist, bevor die Zeit abläuft. Schnelle Antworten und Serien geben mehr Punkte; ein Fehler kostet ein Leben.",
+  "solo.how": "Eine Kritzelei entsteht. Tippe, was es ist, bevor die Zeit abläuft; Buchstaben erscheinen als Hilfe. Schnelle Antworten und Serien geben mehr Punkte, ein Fehler kostet ein Leben.",
   "solo.start": "Los",
   "solo.best": "Dein Rekord: {n}",
   "solo.newBest": "Neuer Rekord!",

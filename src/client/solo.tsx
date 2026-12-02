@@ -3,7 +3,7 @@
 // play looks for other people.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { DOODLES, DoodleRow } from "../shared/doodles";
-import { close, same } from "../shared/text";
+import { close, fold, same } from "../shared/text";
 import { SayBox } from "./chat";
 import { drawDoodle, loadDoodles, unpackDoodle } from "./doodle";
 import { Blanks, GameMenu } from "./game";
@@ -16,7 +16,21 @@ import { toki } from "./toki";
 
 type Stage = "ready" | "load" | "play" | "hit" | "miss" | "over" | "error";
 interface Run { n: number; lives: number; points: number; guessed: number; streak: number; best: number; used: Set<string> }
-interface Doodle { row: DoodleRow; strokes: number[][]; answer: string; limit: number; elapsed: number; shown: number[]; gain: number }
+interface Doodle {
+  row: DoodleRow; strokes: number[][]; answer: string; limit: number; elapsed: number; gain: number;
+  /** Letters given away so far, and the order in which the rest will follow */
+  shown: number[];
+  hints: number[];
+}
+
+/** Which letters are given away, in order: the first one first, then others, never more than half. */
+function hintOrder(answer: string): number[] {
+  const letters = [...answer].map((ch, i) => (/\p{L}/u.test(ch) ? i : -1)).filter((i) => i >= 0);
+  if (letters.length < 3) return [];
+  const rest = letters.slice(1);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return [letters[0], ...rest].slice(0, letters.length <= 3 ? 1 : Math.ceil(letters.length / 2));
+}
 
 const fresh = (): Run => ({ n: 0, lives: 3, points: 0, guessed: 0, streak: 0, best: 0, used: new Set() });
 const BONUS = [1, 1, 1.25, 1.5];
@@ -24,10 +38,10 @@ const BONUS = [1, 1, 1.25, 1.5];
 /** Easy doodles first, harder ones the longer the run lasts. */
 function tierFor(n: number): number {
   const r = Math.random();
-  if (n < 4) return 1;
-  if (n < 10) return r < 0.6 ? 1 : 2;
-  if (n < 18) return r < 0.25 ? 1 : r < 0.75 ? 2 : 3;
-  return r < 0.45 ? 2 : 3;
+  if (n < 6) return 1;
+  if (n < 14) return r < 0.7 ? 1 : 2;
+  if (n < 24) return r < 0.4 ? 1 : r < 0.85 ? 2 : 3;
+  return r < 0.25 ? 1 : r < 0.7 ? 2 : 3;
 }
 
 function pickRow(run: Run): DoodleRow {
@@ -63,7 +77,8 @@ export function Solo({ layout }: { layout: Layout }) {
       const list = await loadDoodles(row[0]);
       if (live.current !== "load") return;
       const strokes = unpackDoodle(list[Math.floor(Math.random() * list.length)]);
-      cur.current = { row, strokes, answer: answers(row)[0], limit: Math.max(11, 20 - r.n * 0.35) * 1000, elapsed: 0, shown: [], gain: 0 };
+      const answer = answers(row)[0];
+      cur.current = { row, strokes, answer, limit: Math.max(15, 25 - r.n * 0.25) * 1000, elapsed: 0, shown: [], hints: hintOrder(answer), gain: 0 };
       setStage("play");
     } catch {
       setStage("error");
@@ -91,7 +106,8 @@ export function Solo({ layout }: { layout: Layout }) {
     const d = cur.current, r = run.current;
     if (live.current !== "play" || !d) return;
     const list = answers(d.row);
-    if (list.some((w) => same(text, w))) {
+    // A slip of the finger in a longer word still counts.
+    if (list.some((w) => same(text, w) || (fold(w).length >= 5 && close(text, w)))) {
       const left = Math.max(0, 1 - d.elapsed / d.limit);
       r.streak++; r.best = Math.max(r.best, r.streak); r.guessed++; r.n++;
       d.gain = Math.round((40 + 160 * left) * BONUS[d.row[3]]) + Math.min(50, 5 * (r.streak - 1));
@@ -116,13 +132,14 @@ export function Solo({ layout }: { layout: Layout }) {
       if (d && canvas.current) {
         if (live.current === "play" && !document.hidden) {
           d.elapsed += dt;
-          // A letter at half time, another at three quarters.
-          const letters = [...d.answer].map((ch, i) => (/\p{L}/u.test(ch) ? i : -1)).filter((i) => i >= 0);
-          const want = letters.length > 3 && d.elapsed > d.limit * 0.75 ? 2 : letters.length > 2 && d.elapsed > d.limit * 0.5 ? 1 : 0;
-          if (d.shown.length < want) { d.shown.push(d.shown.length ? letters[letters.length - 1] : letters[0]); sfx.hint(); bump((n) => n + 1); }
+          // Letters are given away one by one: the first after a third of the time, the last
+          // shortly before the end.
+          const at = d.elapsed / d.limit;
+          const want = at < 0.3 ? 0 : Math.min(d.hints.length, 1 + Math.floor((at - 0.3) / 0.55 * d.hints.length));
+          if (d.shown.length < want) { d.shown.push(d.hints[d.shown.length]); sfx.hint(); bump((n) => n + 1); }
           if (d.elapsed >= d.limit) miss();
         }
-        drawDoodle(canvas.current, d.strokes, live.current === "play" ? d.elapsed / (d.limit * 0.5) : 1);
+        drawDoodle(canvas.current, d.strokes, live.current === "play" ? d.elapsed / (d.limit * 0.4) : 1);
       }
       raf = requestAnimationFrame(loop);
     };

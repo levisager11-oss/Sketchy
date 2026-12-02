@@ -78,7 +78,8 @@ it ends.
 
 - The doodles of the solo run are from Google's
   [Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset) (CC BY 4.0):
-  12 per category, 322 categories, picked and packed by `node tools/doodles.mjs`.
+  12 per category, 224 categories, picked and packed by `node tools/doodles.mjs` (of the first
+  few hundred doodles of a category it takes the most typical ones, which are the clearest).
   `src/shared/doodles.ts` has the answers that count for each, in both languages.
 - The two music loops were made with ElevenLabs Music. The sound effects are made in the browser.
 - The cover is drawn in the game's style (`tools/cover/cover.html`); the screenshots are real
