@@ -31,9 +31,12 @@ toki.onHost(() => {
 
 render(<App />, document.getElementById("app")!);
 
-// An invite link (?room=CODE) leads straight into the room.
+// Recording mode (?record=1): a scene that plays by itself, for promo videos. Its code is only
+// loaded then.
 const code = inviteCode();
-if (code) {
+if (new URLSearchParams(location.search).has("record")) void import("./record").then((m) => m.start());
+// An invite link (?room=CODE) leads straight into the room.
+else if (code) {
   if (!saved.name) save({ name: toki.name || randomName() });
   enter(code);
 }

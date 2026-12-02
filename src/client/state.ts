@@ -4,7 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { Op } from "../shared/draw";
 import type { Chat, ClientMsg, ServerMsg, Shot, View, Who } from "../shared/room";
 import { Key, lang, onLang, t } from "./i18n";
-import { Conn, connect, quick, randomCode, waitForPlayers } from "./net";
+import { Conn, Handlers, connect, quick, randomCode, waitForPlayers } from "./net";
 import { Painter } from "./paint";
 import { sfx } from "./sound";
 import { toki } from "./toki";
@@ -73,13 +73,14 @@ let guessedAt = -1;
 
 export function send(m: ClientMsg): boolean { return conn?.send(m) ?? false; }
 
-export function enter(code: string, opt: { create?: boolean; pub?: boolean } = {}) {
+/** link: how the room is reached (the recording mode puts a room inside the page instead). */
+export function enter(code: string, opt: { create?: boolean; pub?: boolean } = {}, link: (code: string, opt: { create?: boolean; pub?: boolean; lang: "en" | "de" }, h: Handlers) => Conn = connect) {
   conn?.close();
   stopSearch();
   Object.assign(app, { screen: "room", code, view: null, who: {}, chat: [], online: true, fatal: "", shots: new Map() });
   sheet.setFade(null);
   sheet.set([]);
-  conn = connect(code, { ...opt, lang: lang() }, {
+  conn = link(code, { ...opt, lang: lang() }, {
     msg: onMsg,
     status(on) { app.online = on; touch(); },
     fatal(why) {
