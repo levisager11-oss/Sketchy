@@ -5,6 +5,7 @@ import { save, saved } from "./store";
 interface TokiApi {
   score?(n: number, board?: string): void;
   achievement?(id: string): void;
+  event?(name: string): void;
   room?(code: string | null): void;
   onHost?(fn: () => void): void;
   onName?(fn: (name: string) => void): void;
@@ -16,6 +17,7 @@ export const inToki = window.parent !== window;
 
 export const toki = {
   achievement(id: string) { api()?.achievement?.(id); },
+  event(name: string) { api()?.event?.(name); },
   room(code: string | null) { api()?.room?.(code); },
   onHost(fn: () => void) { api()?.onHost?.(fn); },
   onName(fn: (name: string) => void) { api()?.onName?.(fn); },
@@ -26,6 +28,7 @@ export const toki = {
     save({ soloBest: Math.max(saved.soloBest, points), soloMost: Math.max(saved.soloMost, guessed) });
     if (points > 0) api()?.score?.(points);
     if (guessed > 0) api()?.score?.(guessed, "doodles");
+    toki.event("solo-done");
     if (guessed >= 10) toki.achievement("solo-10");
     if (guessed >= 25) toki.achievement("solo-25");
     if (streak >= 10) toki.achievement("sharp-eye");
@@ -44,6 +47,8 @@ export const toki = {
       toki.achievement("first-win");
       if (saved.wins >= 10) toki.achievement("wins-10");
     }
+    toki.event("game-end");
+    if (won) toki.event("game-won");
     if (players >= 8) toki.achievement("full-house");
     if (bestDrawing) toki.achievement("best-drawing");
   },
