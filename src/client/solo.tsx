@@ -89,7 +89,7 @@ export function Solo({ layout }: { layout: Layout }) {
     }
   };
 
-  const start = () => { run.current = fresh(); sfx.turn(); void next(); };
+  const start = () => { run.current = fresh(); toki.event("solo-start"); sfx.turn(); void next(); };
 
   const finish = () => {
     const r = run.current;

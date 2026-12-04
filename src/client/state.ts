@@ -169,6 +169,7 @@ function changed(prev: View | null, v: View) {
   if (phase !== "draw" && phase !== "reveal" && was !== undefined) sheet.set([]);
   if (phase === "pick") {
     guessedAt = -1;
+    if (was === "lobby") toki.event("game-start");
     if (v.drawer === me) sfx.yours(); else sfx.turn();
   }
   if (phase === "reveal" && v.result) {
