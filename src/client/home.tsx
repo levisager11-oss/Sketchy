@@ -116,7 +116,7 @@ export function Home({ layout }: { layout: Layout }) {
             <Icon n="heart" /> <span><b>{t("home.solo")}</b><small>{t("home.soloSub")}</small></span>
           </button>
           {toki.shareState !== "off" && (
-            <button class="btn big" onClick={() => { sfx.click(); openArt("home"); }}>
+            <button class="btn big art-btn" onClick={() => { sfx.click(); openArt("home"); }}>
               <Icon n="eye" /> <span><b>{t("home.art")}</b><small>{t("home.artSub")}</small></span>
             </button>
           )}
