@@ -2,11 +2,22 @@
 // once and sent to the room in small batches.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { H, INK, INK_BUDGET, Op, PALETTE, PAPER, SIZES, Twist, W, inkUsed, opLength } from "../shared/draw";
+import type { ClientMsg } from "../shared/room";
 import { t } from "./i18n";
+import type { Painter } from "./paint";
 import { Icon } from "./parts";
 import { sfx } from "./sound";
 import { app, now, send, sheet, touch } from "./state";
 import { save, saved } from "./store";
+
+/**
+ * Where a drawing goes: the room's sheet (steps are sent to the room), or a sheet of the player's
+ * own (a draw challenge). time: milliseconds since the drawing began.
+ */
+export interface Pad { sheet: Painter; send(m: ClientMsg): void; time(): number }
+const roomPad: Pad = { sheet, send: (m) => { send(m); }, time: () => Math.max(0, Math.round(now() - (app.view?.start ?? now()))) };
+/** The pad of the board on screen (there is only ever one). */
+let pad: Pad = roomPad;
 
 export type Tool = "pen" | "eraser" | "fill" | "line" | "rect" | "ellipse" | "pipette";
 export const brush = { tool: "pen" as Tool, colour: saved.colour, size: saved.size };
@@ -26,21 +37,21 @@ export function resetBrush() {
   if (brush.tool === "pipette") brush.tool = "pen";
 }
 
-const turnTime = () => Math.max(0, Math.round(now() - (app.view?.start ?? now())));
+const turnTime = () => pad.time();
 
 function commit(op: Op) {
-  sheet.add(op);
-  send({ t: "op", o: op });
+  pad.sheet.add(op);
+  pad.send({ t: "op", o: op });
   undone = [];
   touch();
 }
 
 export function undo() {
   if (busy) return;
-  const op = sheet.undo();
+  const op = pad.sheet.undo();
   if (!op) return;
   undone.push(op);
-  send({ t: "undo" });
+  pad.send({ t: "undo" });
   touch();
 }
 
@@ -52,27 +63,41 @@ export function redo() {
   const id = nextLine++;
   const head: Op = { ...op, p: op.k === "s" ? op.p.slice(0, 400) : op.p.slice(), t: turnTime() };
   if (op.k === "s") head.i = id;
-  sheet.add({ ...head, p: head.p.slice() });
-  send({ t: "op", o: head });
+  pad.sheet.add({ ...head, p: head.p.slice() });
+  pad.send({ t: "op", o: head });
   for (let i = 400; op.k === "s" && i < op.p.length; i += 400) {
     const part = op.p.slice(i, i + 400);
-    sheet.extend(part);
-    send({ t: "pt", p: part, i: id });
+    pad.sheet.extend(part);
+    pad.send({ t: "pt", p: part, i: id });
   }
   touch();
 }
 
 export function clearSheet() {
-  if (busy || !sheet.ops.length || sheet.ops[sheet.ops.length - 1].k === "x") return;
+  const ops = pad.sheet.ops;
+  if (busy || !ops.length || ops[ops.length - 1].k === "x") return;
   commit({ k: "x", c: "", w: 0, p: [], t: turnTime() });
   sfx.page();
 }
 
-export const canUndo = () => sheet.ops.length > 0;
+export const canUndo = () => pad.sheet.ops.length > 0;
 export const canRedo = () => undone.length > 0;
 
+/** Freehand lines on the sheet since it was last wiped (what a "three lines" rule counts). */
+export function linesDrawn(ops: Op[]): number {
+  let n = 0;
+  for (const op of ops) n = op.k === "x" ? 0 : n + (op.k === "f" ? 0 : 1);
+  return n;
+}
+
+/**
+ * What the drawer may do. A draw challenge sets its own: lines = at most this many lines,
+ * hidden = the ink can't be seen until the end.
+ */
+export interface Rules { tools: Tool[]; colours: string[] | null; undo: boolean; clear: boolean; lines?: number; hidden?: boolean }
+
 /** The tools a twist leaves the drawer. */
-export function allowed(twist: Twist | null): { tools: Tool[]; colours: string[] | null; undo: boolean; clear: boolean } {
+export function allowed(twist: Twist | null): Rules {
   const all: Tool[] = ["pen", "eraser", "fill", "line", "rect", "ellipse"];
   switch (twist?.id) {
     case "line": return { tools: ["pen"], colours: null, undo: false, clear: false };
@@ -83,15 +108,20 @@ export function allowed(twist: Twist | null): { tools: Tool[]; colours: string[]
   }
 }
 
-/** The sheet. draw: this player may draw on it now. */
-export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
+/**
+ * The sheet. draw: this player may draw on it now. A draw challenge brings its own pad and rules
+ * (and hears about each finished line with onLine).
+ */
+export function Board({ draw, twist, own, rules: given, onLine }: { draw: boolean; twist: Twist | null; own?: Pad; rules?: Rules; onLine?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
+  pad = own ?? roomPad;
+  const sheet = pad.sheet;
 
   useEffect(() => {
     host.current!.insertBefore(sheet.canvas, host.current!.firstChild);
     return () => sheet.canvas.remove();
-  }, []);
+  }, [sheet]);
 
   useEffect(() => {
     const el = over.current!;
@@ -99,8 +129,8 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
     const clear = () => ctx.clearRect(0, 0, W, H);
     clear();
     if (!draw) return;
-    const rules = allowed(twist);
-    if (!rules.tools.includes(brush.tool)) brush.tool = "pen";
+    const rules = given ?? allowed(twist);
+    if (!rules.tools.includes(brush.tool)) brush.tool = rules.tools[0];
     if (rules.colours && !rules.colours.includes(brush.colour)) brush.colour = rules.colours[0];
     touch();
 
@@ -148,6 +178,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       pointer = -1;
       if (twist?.id === "line") lineDone = true;
       touch();
+      onLine?.();
     };
     const ring = (x: number, y: number) => {
       clear();
@@ -178,6 +209,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
         sfx.splash();
         return;
       }
+      if (rules.lines !== undefined && linesDrawn(sheet.ops) >= rules.lines) { sfx.wrong(); touch(); return; }
       if (tool === "line" || tool === "rect" || tool === "ellipse") {
         shape = { k: tool === "line" ? "l" : tool === "rect" ? "r" : "e", x: Math.round(x), y: Math.round(y) };
         busy = true;
@@ -239,6 +271,7 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
         if (Math.hypot(op.p[2] - s.x, op.p[3] - s.y) < 3) return;
         if (twist?.id === "ink" && inkUsed(sheet.ops) + opLength(op) > INK_BUDGET) return;
         commit(op);
+        onLine?.();
       }
     };
     const out = () => { if (!line && !shape) clear(); };
@@ -269,10 +302,10 @@ export function Board({ draw, twist }: { draw: boolean; twist: Twist | null }) {
       el.removeEventListener("pointercancel", cancel);
       el.removeEventListener("pointerleave", out);
     };
-  }, [draw, twist?.id, twist?.c]);
+  }, [draw, twist?.id, twist?.c, sheet, given]);
 
   return (
-    <div class={`paper ${draw ? "mine" : ""}`} ref={host}>
+    <div class={`paper ${draw ? "mine" : ""} ${given?.hidden ? "blind" : ""}`} ref={host}>
       <canvas class="over" ref={over} width={W} height={H} />
     </div>
   );
@@ -326,9 +359,9 @@ function Wheel({ onPick }: { onPick: (c: string) => void }) {
 const TOOL_ICON: Record<Tool, string> = { pen: "pen", eraser: "eraser", fill: "bucket", line: "line", rect: "rect", ellipse: "circle", pipette: "pipette" };
 
 /** compact: on phones, colours, sizes and shapes open as small sheets instead of lying in a row. */
-export function Toolbar({ twist, compact }: { twist: Twist | null; compact: boolean }) {
+export function Toolbar({ twist, compact, rules: given }: { twist: Twist | null; compact: boolean; rules?: Rules }) {
   const [open, setOpen] = useState<"" | "colour" | "size" | "shape" | "wheel">("");
-  const rules = allowed(twist);
+  const rules = given ?? allowed(twist);
   const colours = rules.colours ?? PALETTE;
   const tool = (id: Tool) => { brush.tool = id; setOpen(""); sfx.click(); touch(); };
   const size = (s: number) => { brush.size = s; save({ size: s }); setOpen(""); touch(); };
@@ -361,12 +394,14 @@ export function Toolbar({ twist, compact }: { twist: Twist | null; compact: bool
       <Icon n={TOOL_ICON[id]} />
     </button>
   );
-  const ink = twist?.id === "ink" ? Math.max(0, 1 - inkUsed(sheet.ops) / INK_BUDGET) : -1;
+  const ink = twist?.id === "ink" ? Math.max(0, 1 - inkUsed(pad.sheet.ops) / INK_BUDGET) : -1;
+  const full = rules.lines !== undefined && linesDrawn(pad.sheet.ops) >= rules.lines;
 
   return (
     <div class={`toolbar ${compact ? "compact" : ""}`}>
       {ink >= 0 && <div class="ink" title={t("twist.ink")}><i style={{ width: `${ink * 100}%` }} /></div>}
-      {twist?.id === "line" && lineDone && <div class="tool-note">{t("twist.lineDone")}</div>}
+      {twist?.id === "line" && lineDone && !given && <div class="tool-note">{t("twist.lineDone")}</div>}
+      {full && <div class="tool-note">{t(rules.lines === 1 ? "ch.lineUsed" : "ch.linesUsed", { n: rules.lines ?? 0 })}</div>}
       {compact ? (
         <>
           <button class={`tb ${open === "colour" || open === "wheel" ? "on" : ""}`} onClick={() => toggle("colour")} aria-label={t("tool.colour")}>

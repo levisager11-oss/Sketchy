@@ -8,7 +8,9 @@ import { GameMenu, Stars, twistName } from "./game";
 import { t } from "./i18n";
 import { Painter, picture, replay } from "./paint";
 import { Icon, Layout, Modal, useTick } from "./parts";
+import { Publish, roomWord } from "./art";
 import { app, bestShot, leave, now, send, useApp } from "./state";
+import { toki } from "./toki";
 
 /** Small pictures of the drawings, made once. */
 const thumbs = new Map<Op[], string>();
@@ -47,7 +49,8 @@ function keepsake(ops: Op[], shot: Shot): string {
   return c.toDataURL("image/png");
 }
 
-function Viewer({ shot, ops, best, onClose }: { shot: Shot; ops: Op[]; best: boolean; onClose: () => void }) {
+function Viewer({ shot, ops, best, onClose, mine, lang }: { shot: Shot; ops: Op[]; best: boolean; onClose: () => void; mine: boolean; lang: "en" | "de" }) {
+  const [pub, setPub] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const p = useMemo(() => new Painter(), []);
   const [playing, setPlaying] = useState(false);
@@ -85,14 +88,16 @@ function Viewer({ shot, ops, best, onClose }: { shot: Shot; ops: Op[]; best: boo
           <div class="pop-foot">
             <button class="btn" onClick={play}><Icon n={playing ? "close" : "replay"} /> {playing ? t("gal.stop") : t("gal.replay")}</button>
             <button class="btn" onClick={() => { stop.current?.(); setPlaying(false); setKept(keepsake(ops, shot)); }}><Icon n="save" /> {t("gal.save")}</button>
+            {mine && toki.shareState === "ready" && <button class="btn" onClick={() => setPub(true)}><Icon n="globe" /> {t("pub.button")}</button>}
           </div>
         )}
       </div>
+      {pub && <Publish ops={ops} {...roomWord(shot.word, lang)} rule={shot.twist ?? ""} remixOf={null} onClose={() => setPub(false)} />}
     </Modal>
   );
 }
 
-export function Gallery({ shots }: { shots: Shot[] }) {
+export function Gallery({ shots, me, lang }: { shots: Shot[]; me: string; lang: "en" | "de" }) {
   const a = useApp();
   const [open, setOpen] = useState(-1);
   const best = bestShot(shots);
@@ -112,7 +117,7 @@ export function Gallery({ shots }: { shots: Shot[] }) {
           </button>
         );
       })}
-      {cur && curOps && <Viewer shot={cur} ops={curOps} best={isBest(cur)} onClose={() => setOpen(-1)} />}
+      {cur && curOps && <Viewer shot={cur} ops={curOps} best={isBest(cur)} onClose={() => setOpen(-1)} mine={cur.by === me} lang={lang} />}
     </div>
   );
 }
@@ -159,7 +164,7 @@ export function Ending({ v, layout }: { v: View; layout: Layout }) {
         {!!v.gallery?.length && (
           <div class="card">
             <h3>{t("gal.title")}</h3>
-            <Gallery shots={v.gallery} />
+            <Gallery shots={v.gallery} me={v.me} lang={v.set.lang} />
           </div>
         )}
       </div>

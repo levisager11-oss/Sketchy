@@ -8,6 +8,7 @@ import { lang } from "./i18n";
 import { app, enter, openRoom, send, touch } from "./state";
 import { watchSafeArea } from "./safe";
 import { save, saved } from "./store";
+import { openArt } from "./art";
 import { inviteCode, toki } from "./toki";
 
 document.documentElement.lang = lang();
@@ -27,6 +28,14 @@ toki.onHost(() => {
   if (app.screen === "room" && !app.fatal) return;
   if (!saved.name) save({ name: toki.name || randomName() });
   openRoom();
+});
+
+// Drawings on Toki: "Publish" shows once Toki says the player can, and a drawing opened on
+// Toki's page opens here.
+toki.onShare(() => touch());
+toki.onCreation((id) => {
+  if (app.screen === "room" && !app.fatal) return;
+  openArt(app.screen === "path" ? "path" : "home", id);
 });
 
 render(<App />, document.getElementById("app")!);

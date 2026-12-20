@@ -2,13 +2,16 @@
 import { useState } from "preact/hooks";
 import { goodName } from "../shared/text";
 import { Avatar, AvatarEditor, randomName } from "./avatar";
+import { nextChallenge, starsOf, MAX_STARS } from "../shared/challenges";
+import { openArt } from "./art";
+import { startTask, wordOf } from "./draw";
 import { GameMenu } from "./game";
 import { lang, setLang, t } from "./i18n";
 import { Icon, Layout, Modal } from "./parts";
 import { sfx } from "./sound";
 import { app, enter, openRoom, playNow, toast, touch, useApp } from "./state";
 import { save, saved } from "./store";
-import { inToki } from "./toki";
+import { inToki, toki } from "./toki";
 
 function Logo() {
   return (
@@ -57,6 +60,7 @@ export function Home({ layout }: { layout: Layout }) {
   const [code, setCode] = useState("");
   const [pop, setPop] = useState<"" | "avatar" | "help" | "about" | "menu">("");
   const [hint] = useState(randomName);
+  const stars = starsOf(saved.ch);
   const name = (raw: string) => { save({ name: raw.slice(0, 16), nameOwn: raw.trim() !== "" }); touch(); };
   /** Before going anywhere with others: a name that is fit to be seen. */
   const ready = (): boolean => {
@@ -99,7 +103,10 @@ export function Home({ layout }: { layout: Layout }) {
           </label>
         </div>
         <div class="home-play">
-          <button class="btn primary big" disabled={a.busy} onClick={() => { if (ready()) void playNow(); }}>
+          <button class="btn primary big" onClick={() => { sfx.click(); startTask(nextChallenge(saved.ch)); }}>
+            <Icon n="pen" /> <span><b>{t("home.draw")}</b><small>{stars > 0 ? t("home.drawNext", { word: wordOf(nextChallenge(saved.ch).cat), stars, max: MAX_STARS }) : t("home.drawFirst")}</small></span>
+          </button>
+          <button class="btn big" disabled={a.busy} onClick={() => { if (ready()) void playNow(); }}>
             <Icon n="bolt" /> <span><b>{t("home.quick")}</b><small>{t("home.quickSub")}</small></span>
           </button>
           <button class="btn big" onClick={() => { if (ready()) openRoom(); }}>
@@ -108,6 +115,11 @@ export function Home({ layout }: { layout: Layout }) {
           <button class="btn big" onClick={() => { sfx.click(); app.screen = "solo"; touch(); }}>
             <Icon n="heart" /> <span><b>{t("home.solo")}</b><small>{t("home.soloSub")}</small></span>
           </button>
+          {toki.shareState !== "off" && (
+            <button class="btn big" onClick={() => { sfx.click(); openArt("home"); }}>
+              <Icon n="eye" /> <span><b>{t("home.art")}</b><small>{t("home.artSub")}</small></span>
+            </button>
+          )}
           <form class="joinrow" onSubmit={(e) => { e.preventDefault(); join(); }}>
             <input value={code} maxLength={8} placeholder={t("home.code")} autocomplete="off" autocapitalize="characters" spellcheck={false} onInput={(e) => setCode((e.target as HTMLInputElement).value.toUpperCase())} />
             <button class="btn">{t("home.join")}</button>

@@ -1,6 +1,7 @@
 // What is on screen right now, and everything that changes it: entering and leaving rooms,
 // messages from the room, quick play. The screens only read this and call these functions.
 import { useEffect, useState } from "preact/hooks";
+import type { Challenge } from "../shared/challenges";
 import type { Op } from "../shared/draw";
 import type { Chat, ClientMsg, ServerMsg, Shot, View, Who } from "../shared/room";
 import { Key, lang, onLang, t } from "./i18n";
@@ -12,8 +13,15 @@ import { toki } from "./toki";
 /** The sheet of the room: the one drawing everyone looks at. */
 export const sheet = new Painter();
 
+/** A drawing to make: one of the path's challenges, the drawing of the day, or one after another player's. */
+export interface Task { c: Challenge; kind: "path" | "daily" | "redraw"; remixOf: string | null }
+
 export interface App {
-  screen: "home" | "room" | "solo";
+  screen: "home" | "room" | "solo" | "path" | "draw" | "art";
+  /** The draw challenge on screen */
+  task: Task | null;
+  /** A drawing of another player to open on the players' drawings screen */
+  artOpen: string;
   code: string;
   view: View | null;
   who: Record<string, Who>;
@@ -34,7 +42,7 @@ export interface App {
 }
 
 export const app: App = {
-  screen: "home", code: "", view: null, who: {}, chat: [], online: true, fatal: "",
+  screen: "home", task: null, artOpen: "", code: "", view: null, who: {}, chat: [], online: true, fatal: "",
   shots: new Map(), muted: new Set(), reported: new Set(),
   busy: false, searching: false, offer: null, toast: "",
 };
@@ -80,6 +88,7 @@ export function enter(code: string, opt: { create?: boolean; pub?: boolean } = {
   Object.assign(app, { screen: "room", code, view: null, who: {}, chat: [], online: true, fatal: "", shots: new Map() });
   sheet.setFade(null);
   sheet.set([]);
+  if (!opt.pub && link === connect) toki.event(opt.create ? "room-opened" : "room-joined");
   conn = link(code, { ...opt, lang: lang() }, {
     msg: onMsg,
     status(on) { app.online = on; touch(); },

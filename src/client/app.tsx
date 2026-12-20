@@ -1,4 +1,6 @@
 // The whole game: one of three screens, and what can lie over any of them.
+import { ArtScreen } from "./art";
+import { Draw, Path } from "./draw";
 import { Ending, Gone } from "./ending";
 import { Game } from "./game";
 import { Home } from "./home";
@@ -46,6 +48,9 @@ export function App() {
       {a.screen === "home" && <Home layout={layout} />}
       {a.screen === "solo" && <Solo layout={layout} />}
       {a.screen === "room" && <Room layout={layout} />}
+      {a.screen === "path" && <Path layout={layout} />}
+      {a.screen === "draw" && a.task && <Draw layout={layout} />}
+      {a.screen === "art" && <ArtScreen layout={layout} />}
       <Offer />
       {a.toast && <div class="toast" role="status">{a.toast}</div>}
     </div>
