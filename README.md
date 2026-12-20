@@ -132,8 +132,9 @@ it ends.
   few hundred doodles of a category it takes the most typical ones, which are the clearest).
   `src/shared/doodles.ts` has the answers that count for each, in both languages.
 - The two music loops were made with ElevenLabs Music. The sound effects are made in the browser.
-- The cover is drawn in the game's style (`tools/cover/cover.html`); the screenshots are real
-  games played by scripted players. `node tools/shots.cjs` makes both again (needs Playwright).
+- The cover is drawn in the game's style (`tools/cover/cover.html`); the screenshots are a draw
+  challenge (being drawn, its result, the path) and a real game played by scripted players.
+  `node tools/shots.cjs` makes both again (needs Playwright, the game and the room server).
 
 ## Toki
 
