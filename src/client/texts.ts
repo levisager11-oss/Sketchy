@@ -32,11 +32,13 @@ const en = {
   "help.like": "Give a thumbs up to drawings you like. The best one gets a crown in the gallery.",
   "help.rooms": "Open a room for friends and share the link, or press “Play now” for a game with other players.",
   "help.solo": "Alone? In the solo run you guess doodles against the clock. A miss costs one of three lives.",
+  "help.challenges": "Or take on the draw challenges: draw a word under a silly rule, and the game itself gives up to three stars for how well it recognises your drawing.",
+  "help.art": "On Toki you can publish your best drawings, guess what other players drew and draw their words too.",
 
   "about.title": "About and privacy",
   "about.safe": "In games with other players: be kind. You can mute anyone, vote to remove someone who misbehaves, and report them. Whoever is removed or reported by several players is locked out of quick play for a while.",
-  "about.data": "Sketchy keeps your name, your face and your settings on this device. A room only exists while people are in it; drawings and messages are deleted when it empties. Nothing is recorded. The room server (Cloudflare) sees your internet address like any website; a lock from quick play is remembered for at most an hour, by a scrambled form of that address.",
-  "about.doodles": "The doodles of the solo run were drawn by players of Google’s “Quick, Draw!”:",
+  "about.data": "Sketchy keeps your name, your face and your settings on this device. A room only exists while people are in it; drawings and messages are deleted when it empties. Nothing is recorded. The room server (Cloudflare) sees your internet address like any website; a lock from quick play is remembered for at most an hour, by a scrambled form of that address. Drawings you publish are kept by Toki with your Toki name until you take them down. The draw challenges are judged on this device; your drawings are not sent anywhere for that.",
+  "about.doodles": "The doodles of the solo run were drawn by players of Google’s “Quick, Draw!”, and the game’s eye for the draw challenges learned from their drawings:",
   "about.music": "The music was made with ElevenLabs.",
 
   "menu.title": "Menu",
@@ -375,11 +377,13 @@ const de: Record<Key, string> = {
   "help.like": "Gib Zeichnungen, die dir gefallen, einen Daumen hoch. Die beste bekommt in der Galerie eine Krone.",
   "help.rooms": "Öffne einen Raum für Freunde und teile den Link, oder drücke „Jetzt spielen“ für eine Runde mit anderen.",
   "help.solo": "Allein? Im Solo-Lauf rätst du Kritzeleien gegen die Uhr. Ein Fehler kostet eines von drei Leben.",
+  "help.challenges": "Oder nimm die Zeichen-Aufgaben in Angriff: Zeichne ein Wort mit einer verrückten Regel, und das Spiel selbst gibt bis zu drei Sterne dafür, wie gut es deine Zeichnung erkennt.",
+  "help.art": "Auf Toki kannst du deine besten Zeichnungen veröffentlichen, erraten, was andere gezeichnet haben, und ihre Wörter selbst zeichnen.",
 
   "about.title": "Über das Spiel und Datenschutz",
   "about.safe": "In Spielen mit anderen gilt: Sei nett. Du kannst jeden stummschalten, über das Entfernen abstimmen, wenn sich jemand danebenbenimmt, und melden. Wer entfernt oder von mehreren gemeldet wird, ist eine Weile für „Jetzt spielen“ gesperrt.",
-  "about.data": "Sketchy speichert deinen Namen, dein Gesicht und deine Einstellungen auf diesem Gerät. Ein Raum besteht nur, solange jemand darin ist; Zeichnungen und Nachrichten werden gelöscht, wenn er leer ist. Nichts wird aufgezeichnet. Der Raum-Server (Cloudflare) sieht deine Internetadresse wie jede Website; eine Sperre wird höchstens eine Stunde gemerkt, über eine unkenntlich gemachte Form dieser Adresse.",
-  "about.doodles": "Die Kritzeleien im Solo-Lauf stammen von Spielerinnen und Spielern von Googles „Quick, Draw!“:",
+  "about.data": "Sketchy speichert deinen Namen, dein Gesicht und deine Einstellungen auf diesem Gerät. Ein Raum besteht nur, solange jemand darin ist; Zeichnungen und Nachrichten werden gelöscht, wenn er leer ist. Nichts wird aufgezeichnet. Der Raum-Server (Cloudflare) sieht deine Internetadresse wie jede Website; eine Sperre wird höchstens eine Stunde gemerkt, über eine unkenntlich gemachte Form dieser Adresse. Zeichnungen, die du veröffentlichst, bewahrt Toki mit deinem Toki-Namen auf, bis du sie entfernst. Die Zeichen-Aufgaben werden auf diesem Gerät beurteilt; deine Zeichnungen werden dafür nirgendwohin geschickt.",
+  "about.doodles": "Die Kritzeleien im Solo-Lauf stammen von Spielerinnen und Spielern von Googles „Quick, Draw!“, und das Auge des Spiels für die Zeichen-Aufgaben hat an ihren Zeichnungen gelernt:",
   "about.music": "Die Musik wurde mit ElevenLabs gemacht.",
 
   "menu.title": "Menü",

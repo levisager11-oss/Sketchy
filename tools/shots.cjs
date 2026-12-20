@@ -1,5 +1,6 @@
 // Makes the pictures Toki shows for the game: the cover (from tools/cover/cover.html) and four
-// screenshots of real games, played here by scripted players who draw doodles from the solo set.
+// screenshots: draw challenges (1, 2 and the path, 4) and a real game (3), played here by scripted
+// players who draw doodles from the solo set.
 // Run with the game and the room server running locally:
 //   npm run server:dev   and   npm run dev   then   node tools/shots.cjs
 // Needs Playwright (npm i -D playwright) and Python with Pillow for the WebP files.
@@ -19,6 +20,7 @@ const WORDS = ["cat", "lighthouse", "snowman", "sailboat", "bicycle", "house", "
 const PICK = {
   cat: [2, "#f08a24"], lighthouse: [6, "#e5484d"], snowman: [6, "#3b6fd4"], sailboat: [5, "#3b6fd4"],
   bicycle: [1, "#3fa66a"], house: [5, "#e5484d"], butterfly: [8, "#8e4ec6"], umbrella: [4, "#e5484d"],
+  crown: [0, "#f08a24"],
 };
 
 function unpack(text) {
@@ -122,28 +124,34 @@ const save = async (page, n) => {
     if (turn % 2 === 0) await guessers[0].locator(".lk").first().click();
     await say(guessers[guessers.length - 1], word); await sleep(200);
     await say(guessers[guessers.length - 3], wrong[word][2]); await sleep(400);
-    // The first picture: Mia still guessing while a friend draws.
-    if (d !== mia && turn >= 1 && !shot1) { shot1 = true; await save(mia, 1); }
+    // A game with others: Mia still guessing while a friend draws.
+    if (d !== mia && turn >= 1 && !shot1) { shot1 = true; await save(mia, 3); }
     for (const p of guessers) if (await p.locator(".say input").count()) await say(p, word).catch(() => {});
     await sleep(500);
   }
-  await mia.waitForSelector(".ending", { timeout: 30000 });
-  await sleep(1500);
-  await save(mia, 3);
+  for (const p of all) await p.context().close();
 
-  // A twist turn, at the moment the drawer picks a word.
-  await mia.click("text=Play again"); await mia.waitForSelector(".lobby");
-  await mia.click("text=Always"); await sleep(200);
-  await mia.click("text=Start the game");
-  await Promise.race(all.map((p) => p.waitForSelector(".choices", { timeout: 30000 })));
+  // Draw challenges: chapter one done, chapter two under way.
+  const ch = await player("Mia");
+  await ch.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("sketchy:v1") || "{}");
+    s.ch = { "1-1": { s: 3, p: 954, n: 1 }, "1-2": { s: 3, p: 902, n: 2 }, "1-3": { s: 2, p: 611, n: 1 }, "1-4": { s: 3, p: 870, n: 1 },
+      "1-5": { s: 2, p: 540, n: 3 }, "2-1": { s: 3, p: 930, n: 1 }, "2-2": { s: 1, p: 210, n: 1 }, "2-3": { s: 3, p: 860, n: 1 } };
+    localStorage.setItem("sketchy:v1", JSON.stringify(s));
+  });
+  await ch.reload();
+  await ch.click(".home-play .btn.primary");
+  await ch.waitForSelector(".paper.mine .over");
+  await sleep(800);
+  await draw(ch, "crown");
+  await sleep(900);
+  await save(ch, 1);
+  await ch.click(".meter .btn.primary");
+  await sleep(2600);
+  await save(ch, 2);
+  await ch.click("text=All challenges");
+  await ch.waitForSelector(".path-main");
   await sleep(500);
-  for (const p of all) if (await p.locator(".choices").count()) { await p.setViewportSize({ width: 1280, height: 720 }); await sleep(400); await save(p, 2); }
-
-  // The solo run.
-  const solo = await player("Mia");
-  await solo.click("text=Solo run"); await solo.click("text=Start");
-  await solo.waitForSelector(".say input");
-  await sleep(6500);
-  await save(solo, 4);
+  await save(ch, 4);
   await browser.close();
 })().catch(async (e) => { console.error(e); await browser?.close(); process.exit(1); });

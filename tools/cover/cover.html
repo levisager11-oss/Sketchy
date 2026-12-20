@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The cover picture for Toki, drawn in the game's own style. tools/shots.mjs turns it into public/cover.jpg. -->
+<!-- The cover picture for Toki, drawn in the game's own style. tools/shots.cjs turns it into public/cover.jpg. -->
 <meta charset="utf-8">
 <style>
 @font-face { font-family: Shantell; font-weight: 700; src: url(../../node_modules/@fontsource/shantell-sans/files/shantell-sans-latin-700-normal.woff2); }
@@ -27,6 +27,10 @@ body {
 .pts { position: absolute; font: 700 46px Shantell; color: #3fa66a; transform: rotate(-8deg); }
 .pal { position: absolute; left: 96px; top: 600px; display: flex; gap: 14px; transform: rotate(-3deg); }
 .pal i { width: 54px; height: 54px; border: 4px solid #22222a; border-radius: 46% 54% 50% 50% / 52% 48% 55% 45%; }
+.stars {
+  position: absolute; left: 86px; top: 128px; display: flex; gap: 2px; padding: 6px 14px; background: rgba(255,255,255,.9);
+  border: 5px solid #c58a00; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; transform: rotate(-12deg);
+}
 </style>
 <div class="sheet">
   <svg viewBox="0 0 600 450" width="600" height="450" fill="none" stroke="#22222a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
@@ -43,6 +47,8 @@ body {
   </svg>
 </div>
 <div class="tape" style="left: 300px; top: 62px; transform: rotate(-6deg);"></div>
+<!-- the stars of a draw challenge -->
+<div class="stars"><svg width="58" height="58" viewBox="0 0 24 24" fill="#ffd84d" stroke="#c58a00" stroke-width="2" stroke-linejoin="round"><path d="M12 3.6l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.6l-5.2 2.9L8 13.7l-4.4-4 5.9-.7L12 3.6z"/></svg><svg width="58" height="58" viewBox="0 0 24 24" fill="#ffd84d" stroke="#c58a00" stroke-width="2" stroke-linejoin="round"><path d="M12 3.6l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.6l-5.2 2.9L8 13.7l-4.4-4 5.9-.7L12 3.6z"/></svg><svg width="58" height="58" viewBox="0 0 24 24" fill="#ffd84d" stroke="#c58a00" stroke-width="2" stroke-linejoin="round"><path d="M12 3.6l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.6l-5.2 2.9L8 13.7l-4.4-4 5.9-.7L12 3.6z"/></svg></div>
 <svg style="position:absolute; left:706px; top:210px; transform: rotate(-2deg)" width="520" height="40" fill="none" stroke="#e5484d" stroke-width="10" stroke-linecap="round"><path d="M8 24c70-14 140 10 210-2s150-16 290 4"/></svg>
 <div class="logo">Sketchy</div>
 <div class="tag">One draws, the others guess.</div>

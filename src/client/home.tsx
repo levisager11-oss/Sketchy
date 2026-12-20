@@ -33,7 +33,7 @@ function Logo() {
 export function Help({ onClose }: { onClose: () => void }) {
   const rows: [string, string][] = [
     ["pen", t("help.draw")], ["chat", t("help.guess")], ["clock", t("help.fast")], ["bolt", t("help.twist")],
-    ["up", t("help.like")], ["users", t("help.rooms")], ["heart", t("help.solo")],
+    ["up", t("help.like")], ["users", t("help.rooms")], ["star", t("help.challenges")], ["heart", t("help.solo")], ["eye", t("help.art")],
   ];
   return (
     <Modal title={t("help.title")} onClose={onClose}>

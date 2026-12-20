@@ -451,7 +451,10 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
 .rule-chip { display: inline-flex; gap: 3px; align-items: center; padding: 0 8px; background: #fff3b0; border: 2px solid var(--ink); border-radius: var(--wob); font-size: 15px; vertical-align: 1px; }
 .chapter-head { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; }
 .chapter.shut { background: #f1ede2; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin-top: 10px; }
+.chapter { container-type: inline-size; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+@container (min-width: 400px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 720px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .tile {
   position: relative; display: grid; justify-items: center; gap: 1px; padding: 12px 6px 6px; min-width: 0; background: #fff;
   border: 2.5px solid var(--ink); border-radius: 4px 7px 5px 9px; box-shadow: 3px 3px 0 rgba(34, 34, 42, 0.18); text-align: center;
@@ -624,11 +627,9 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
 [data-mode="squat"] .prompt b { font-size: 17px; }
 [data-mode="squat"] .prompt small { display: none; }
 [data-mode="squat"] .path, [data-mode="squat"] .art { padding: 4px 8px 6px; gap: 4px; }
-[data-mode="squat"] .tiles { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
 [data-mode="squat"] .tile { padding: 9px 3px 4px; }
 [data-mode="squat"] .tile b { font-size: 15px; }
 [data-mode="squat"] .tile small { font-size: 12px; }
-[data-mode="tall"] .tiles { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 9px; }
 [data-mode="tall"] .tile b { font-size: 16px; }
 [data-mode="tall"] .tile small { font-size: 13px; }
 

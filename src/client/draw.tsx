@@ -217,7 +217,8 @@ export function Draw({ layout }: { layout: Layout }) {
     const stars = starsFor(verdictNow.rank, c.rule, verdictNow.p);
     const points = v ? pointsFor(verdictNow.p, verdictNow.rank, 1 - elapsed() / (secs * 1000)) : 0;
     const before = starsOf(saved.ch), oldBest = task.kind === "path" ? saved.ch[c.id]?.p ?? 0 : saved.day.n === dayNumber() ? saved.day.best : 0;
-    if (task.kind === "daily") dailyDone(dayNumber(), stars, points);
+    // The day it was started on counts, also when it is finished after midnight.
+    if (task.kind === "daily") dailyDone(Number(c.id.slice(1)) || dayNumber(), stars, points);
     challengeDone(c.id, c.rule, stars, points, task.kind === "path");
     const after = starsOf(saved.ch);
     const opened = CHAPTERS.find((ch) => before < ch.need && after >= ch.need)?.id ?? 0;
@@ -245,6 +246,12 @@ export function Draw({ layout }: { layout: Layout }) {
   const hasLines = pad.sheet.ops.some((o) => o.k !== "f" && o.k !== "x");
   const firstTime = !Object.keys(saved.ch).length && task.kind === "path";
   const liveStars = live ? starsFor(live.rank, c.rule, live.p) : 0;
+  // A soft ding when the drawing earns another star.
+  const shownStars = useRef(0);
+  useEffect(() => {
+    if (!result && liveStars > shownStars.current) sfx.hint();
+    shownStars.current = liveStars;
+  }, [liveStars]);
   const words = kind >= 0 ? [DOODLES[kind][1][0], DOODLES[kind][2][0]] : [c.cat];
 
   return (
