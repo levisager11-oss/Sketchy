@@ -1,18 +1,21 @@
 {
   "title": "Sketchy",
   "slug": "sketchy",
-  "description": "One draws, the others guess. Pick one of three words, draw it, and watch the guesses roll in: the faster someone gets it, the more points for both of you. Twist turns keep it silly (one single line, fading ink, mirrored strokes), the best drawings get a thumbs up and a place in the gallery. Open a room for up to 16 friends, press \"Play now\" for a quick game with other players, or guess doodles alone in the solo run.",
-  "description_de": "Einer zeichnet, die anderen raten. Wähle eines von drei Wörtern, zeichne es und sieh zu, wie die Tipps eintrudeln: Je schneller jemand draufkommt, desto mehr Punkte für euch beide. Twist-Züge sorgen für Chaos (nur eine Linie, verblassende Tinte, gespiegelte Striche), die besten Zeichnungen bekommen einen Daumen hoch und einen Platz in der Galerie. Öffne einen Raum für bis zu 16 Freunde, drücke „Jetzt spielen“ für eine schnelle Runde mit anderen, oder rate Kritzeleien allein im Solo-Lauf.",
-  "controls": "Draw with the mouse or your finger and pick colours and tools under the sheet. Type your guess and press Enter; on phones the game has its own keyboard.",
-  "controls_de": "Zeichne mit der Maus oder dem Finger und wähle Farben und Werkzeuge unter dem Blatt. Tippe deinen Tipp und drücke Enter; auf dem Handy hat das Spiel eine eigene Tastatur.",
+  "description": "One draws, the others guess. Draw challenges on your own: draw a word under a silly rule (one single line, mirrored, upside down, blind) and the game itself judges how recognisable it is, with up to three stars and a drawing of the day. With others: open a room for up to 16 friends or press \"Play now\" for a quick game, with twist turns and a gallery of the best drawings. Share your drawings on Toki and guess other players' drawings.",
+  "description_de": "Einer zeichnet, die anderen raten. Allein: Zeichen-Aufgaben mit verrückten Regeln (nur eine Linie, gespiegelt, kopfüber, blind), und das Spiel selbst beurteilt, wie gut man deine Zeichnung erkennt, mit bis zu drei Sternen und einer Zeichnung des Tages. Mit anderen: Öffne einen Raum für bis zu 16 Freunde oder drücke „Jetzt spielen“ für eine schnelle Runde, mit Twist-Zügen und einer Galerie der besten Zeichnungen. Teile deine Zeichnungen auf Toki und errate die Zeichnungen anderer.",
+  "controls": "Draw with the mouse or your finger and pick colours and tools under the sheet. In a challenge, tap \"Done\" when the stars are where you want them. Type your guess and press Enter; on phones the game has its own keyboard.",
+  "controls_de": "Zeichne mit der Maus oder dem Finger und wähle Farben und Werkzeuge unter dem Blatt. In einer Aufgabe tippst du auf „Fertig“, wenn die Sterne passen. Tippe deinen Tipp und drücke Enter; auf dem Handy hat das Spiel eine eigene Tastatur.",
   "category": "other",
   "engine": "Preact",
-  "version": "1.0.2",
-  "update_title": "An easier solo run",
+  "version": "2.0.0",
+  "update_title": "Draw challenges and shared drawings",
   "notes": [
-    "Clearer doodles: the solo run now shows the drawings that are easiest to recognise, and the kinds nobody could tell apart are gone",
-    "More time per doodle, and more letters appear to help you",
-    "A small typo in a longer word still counts, and look-alikes share their names (a mug is also a cup)"
+    "New: draw challenges. Draw a word, and the game itself looks at your drawing and gives you up to three stars",
+    "Thirty challenges in five chapters, with rules that get sillier as you go: one single line, mirrored, upside down, blind, only boxes and circles",
+    "A drawing of the day: everyone draws the same word, with its own list of today's best",
+    "Publish your best drawings on Toki, guess what other players drew, and draw their words yourself",
+    "One tap on the start screen takes you straight into your next challenge",
+    "16 new achievements and two new high-score lists"
   ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.webp", "shots/2.webp", "shots/3.webp", "shots/4.webp"],
@@ -34,12 +37,31 @@
     { "id": "full-house", "name": "Full house", "name_de": "Volles Haus", "description": "Finish a game with 8 or more players.", "description_de": "Beende ein Spiel mit 8 oder mehr Spielern.", "icon": "🎉" },
     { "id": "solo-10", "name": "Sharp eyes", "name_de": "Scharfe Augen", "description": "Guess 10 doodles in one solo run.", "description_de": "Errate 10 Kritzeleien in einem Solo-Lauf.", "icon": "👀" },
     { "id": "solo-25", "name": "Doodle expert", "name_de": "Kritzel-Profi", "description": "Guess 25 doodles in one solo run.", "description_de": "Errate 25 Kritzeleien in einem Solo-Lauf.", "icon": "🎓" },
-    { "id": "sharp-eye", "name": "On a roll", "name_de": "In Fahrt", "description": "Guess 10 doodles in a row in a solo run.", "description_de": "Errate im Solo-Lauf 10 Kritzeleien hintereinander.", "icon": "🔥" }
+    { "id": "sharp-eye", "name": "On a roll", "name_de": "In Fahrt", "description": "Guess 10 doodles in a row in a solo run.", "description_de": "Errate im Solo-Lauf 10 Kritzeleien hintereinander.", "icon": "🔥" },
+    { "id": "first-sketch", "name": "First sketch", "name_de": "Erste Skizze", "description": "Earn a star in a draw challenge.", "description_de": "Hol dir einen Stern in einer Zeichen-Aufgabe.", "icon": "✏️" },
+    { "id": "spot-on", "name": "Spot on", "name_de": "Volltreffer", "description": "Earn three stars in a draw challenge.", "description_de": "Hol dir drei Sterne in einer Zeichen-Aufgabe.", "icon": "🎯" },
+    { "id": "one-liner", "name": "One-liner", "name_de": "Ein Strich", "description": "Earn three stars drawing in one single line.", "description_de": "Hol dir drei Sterne mit einer einzigen Linie.", "icon": "〰️" },
+    { "id": "mirror-image", "name": "Mirror image", "name_de": "Spiegelbild", "description": "Earn three stars in a mirrored challenge.", "description_de": "Hol dir drei Sterne in einer gespiegelten Aufgabe.", "icon": "🪞" },
+    { "id": "speed-sketch", "name": "Speed sketch", "name_de": "Schnellzeichner", "description": "Earn three stars in a 10-second challenge.", "description_de": "Hol dir drei Sterne in einer 10-Sekunden-Aufgabe.", "icon": "⏱️" },
+    { "id": "upside-down", "name": "Head over heels", "name_de": "Kopfstand", "description": "Earn three stars drawing upside down.", "description_de": "Hol dir drei Sterne beim Kopfüber-Zeichnen.", "icon": "🙃" },
+    { "id": "blindfold", "name": "Blindfold", "name_de": "Blind gezeichnet", "description": "Earn three stars with invisible ink.", "description_de": "Hol dir drei Sterne mit unsichtbarer Tinte.", "icon": "🙈" },
+    { "id": "new-page", "name": "New page", "name_de": "Neue Seite", "description": "Open the second chapter of the draw challenges.", "description_de": "Öffne das zweite Kapitel der Zeichen-Aufgaben.", "icon": "📖" },
+    { "id": "stars-30", "name": "Star collector", "name_de": "Sternsammler", "description": "Collect 30 challenge stars.", "description_de": "Sammle 30 Sterne in den Zeichen-Aufgaben.", "icon": "⭐" },
+    { "id": "stars-60", "name": "Gold star", "name_de": "Goldstern", "description": "Collect 60 challenge stars.", "description_de": "Sammle 60 Sterne in den Zeichen-Aufgaben.", "icon": "🌟" },
+    { "id": "stars-90", "name": "Full sketchbook", "name_de": "Volles Skizzenbuch", "description": "Collect all 90 challenge stars.", "description_de": "Sammle alle 90 Sterne in den Zeichen-Aufgaben.", "icon": "🏅" },
+    { "id": "last-page", "name": "Last page", "name_de": "Letzte Seite", "description": "Earn a star in every one of the 30 challenges.", "description_de": "Hol dir in allen 30 Aufgaben einen Stern.", "icon": "📚" },
+    { "id": "daily-1", "name": "Drawing of the day", "name_de": "Zeichnung des Tages", "description": "Finish a drawing of the day.", "description_de": "Schliesse eine Zeichnung des Tages ab.", "icon": "📅" },
+    { "id": "daily-7", "name": "Daily doodler", "name_de": "Täglicher Kritzler", "description": "Finish the drawing of the day on 7 different days.", "description_de": "Schliesse die Zeichnung des Tages an 7 verschiedenen Tagen ab.", "icon": "🗓️" },
+    { "id": "on-display", "name": "On display", "name_de": "Ausgestellt", "description": "Publish one of your drawings on Toki.", "description_de": "Veröffentliche eine deiner Zeichnungen auf Toki.", "icon": "🖼️" },
+    { "id": "art-critic", "name": "Art critic", "name_de": "Kunstkenner", "description": "Guess 5 drawings by other players.", "description_de": "Errate 5 Zeichnungen anderer Spieler.", "icon": "🧐" }
   ],
   "boards": [
     { "id": "", "name": "Solo run", "name_de": "Solo-Lauf" },
     { "id": "party", "name": "Best game with others", "name_de": "Bestes Spiel mit anderen", "score_order": "high", "score_format": "points" },
     { "id": "wins", "name": "Games won", "name_de": "Gewonnene Spiele", "score_order": "high", "score_format": "points" },
-    { "id": "doodles", "name": "Doodles in one solo run", "name_de": "Kritzeleien in einem Solo-Lauf", "score_order": "high", "score_format": "points" }
-  ]
+    { "id": "doodles", "name": "Doodles in one solo run", "name_de": "Kritzeleien in einem Solo-Lauf", "score_order": "high", "score_format": "points" },
+    { "id": "stars", "name": "Challenge stars", "name_de": "Sterne aus Zeichen-Aufgaben", "score_order": "high", "score_format": "points" },
+    { "id": "daily", "name": "Drawing of the day", "name_de": "Zeichnung des Tages", "score_order": "high", "score_format": "points", "day_list": true }
+  ],
+  "creations": true
 }

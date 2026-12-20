@@ -1,5 +1,6 @@
 // What the game remembers on this device. Inside Toki, localStorage follows the player to
 // their other devices by itself.
+import type { Progress } from "../shared/challenges";
 
 export interface Saved {
   /** A random id for this browser: the room knows returning players by it. Never shown. */
@@ -25,6 +26,15 @@ export interface Saved {
   /** The last game whose result was counted (so a reload doesn't count it twice) */
   counted: string;
   seenHelp: boolean;
+  /** Draw challenges: stars, best points and tries by challenge id */
+  ch: Progress;
+  /** The drawing of the day: its day number, the best points and stars that day */
+  day: { n: number; best: number; s: number };
+  /** On how many days the drawing of the day was finished */
+  days: number;
+  /** Drawings of other players guessed (the last few ids, so one isn't counted twice), and how many */
+  artSeen: string[];
+  artGuessed: number;
 }
 
 const KEY = "sketchy:v1";
@@ -39,11 +49,21 @@ function load(): Saved {
   const base: Saved = {
     pid: "", name: "", nameOwn: false, av: "", lang: "", sfx: true, music: true, colour: "#22222a", size: 9, nativeKeys: false,
     games: 0, wins: 0, bestGame: 0, soloBest: 0, soloMost: 0, counted: "", seenHelp: false,
+    ch: {}, day: { n: 0, best: 0, s: 0 }, days: 0, artSeen: [], artGuessed: 0,
   };
   try { Object.assign(base, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { /* fresh start */ }
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(base.pid)) base.pid = newPid();
   if (typeof base.name !== "string") base.name = "";
   if (typeof base.av !== "string") base.av = "";
+  // Saves from before the draw challenges (or broken ones) get empty progress.
+  if (!base.ch || typeof base.ch !== "object" || Array.isArray(base.ch)) base.ch = {};
+  for (const [id, v] of Object.entries(base.ch)) {
+    if (!v || typeof v !== "object" || !(v.s >= 0 && v.s <= 3)) delete base.ch[id];
+  }
+  if (!base.day || typeof base.day !== "object" || typeof base.day.n !== "number") base.day = { n: 0, best: 0, s: 0 };
+  if (!Array.isArray(base.artSeen)) base.artSeen = [];
+  if (!(base.days >= 0)) base.days = 0;
+  if (!(base.artGuessed >= 0)) base.artGuessed = 0;
   return base;
 }
 
