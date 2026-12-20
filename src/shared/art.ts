@@ -4,6 +4,7 @@
 import { DOODLES } from "./doodles";
 import { MAX_OPS, Op, cleanOp } from "./draw";
 import { clean, close, fold, same, tidy } from "./text";
+import { WORDS } from "./wordlist";
 
 /** Toki keeps at most 100 000 characters; a drawing is made smaller until it fits under this. */
 export const ART_MAX = 90000;
@@ -130,4 +131,13 @@ export function artWord(art: Art, lang: "en" | "de"): string {
 /** Is this guess right? A slip of the finger in a longer word still counts. */
 export function guessArt(art: Art, text: string): boolean {
   return artAnswers(art).some((w) => same(text, w) || (fold(w).length >= 5 && close(text, w)));
+}
+
+/** A room's word in both languages (when it is one of the game's), and its doodle kind if the matcher knows it. */
+export function roomWord(word: string, lang: "en" | "de"): { words: string[]; kind: string } {
+  const f = fold(word);
+  const row = Object.values(WORDS).flat().find((r) => fold(lang === "de" ? r[1] : r[0]) === f);
+  const words = row ? [row[0], row[1]] : [word];
+  const kind = DOODLES.find((d) => d[1].some((w) => fold(w) === fold(words[0])) || (row && d[2].some((w) => fold(w) === fold(row[1]))))?.[0] ?? "";
+  return { words, kind };
 }

@@ -43,7 +43,7 @@ export const MAX_STARS = ALL.length * 3;
 /** The stars a drawing earns: how far down the matcher's list the right kind is, and the rule. */
 export function starsFor(rank: number, rule: RuleId, p = 1): number {
   const e = RULES[rule].ease;
-  if (p < 0.01) return 0;
+  if (p < 0.002) return 0;
   if (rank <= e) return 3;
   if (rank < 3 + 2 * e) return 2;
   if (rank < 10 + 5 * e) return 1;

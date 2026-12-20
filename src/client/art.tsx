@@ -7,9 +7,7 @@ import { Art, artWord, decodeArt, encodeArt, guessArt } from "../shared/art";
 import { RULES, RuleId } from "../shared/challenges";
 import type { Op } from "../shared/draw";
 import { kindOf } from "../shared/match";
-import { DOODLES } from "../shared/doodles";
-import { clean, fold, tidy } from "../shared/text";
-import { WORDS } from "../shared/wordlist";
+import { clean, tidy } from "../shared/text";
 import { ruleName, startTask } from "./draw";
 import { Key, lang, t } from "./i18n";
 import { Painter, picture, replay } from "./paint";
@@ -39,15 +37,6 @@ function snapshot(ops: Op[]): string {
 
 /** Only pictures from the web or made here are shown. */
 const safePic = (url: unknown) => (typeof url === "string" && /^(https:\/\/|data:image\/(jpeg|webp|png);)/.test(url) ? url : "");
-
-/** A room's word in both languages (when it is one of the game's), and its doodle kind if the matcher knows it. */
-export function roomWord(word: string, lang: "en" | "de"): { words: string[]; kind: string } {
-  const f = fold(word);
-  const row = Object.values(WORDS).flat().find((r) => fold(lang === "de" ? r[1] : r[0]) === f);
-  const words = row ? [row[0], row[1]] : [word];
-  const kind = DOODLES.find((d) => d[1].some((w) => fold(w) === fold(words[0])) || (row && d[2].some((w) => fold(w) === fold(row[1]))))?.[0] ?? "";
-  return { words, kind };
-}
 
 /** Publishing a drawing: a name for it, and off to Toki. */
 export function Publish({ ops, words, kind, rule, remixOf, onClose }: {

@@ -8,7 +8,8 @@ import { GameMenu, Stars, twistName } from "./game";
 import { t } from "./i18n";
 import { Painter, picture, replay } from "./paint";
 import { Icon, Layout, Modal, useTick } from "./parts";
-import { Publish, roomWord } from "./art";
+import { roomWord } from "../shared/art";
+import { Publish } from "./art";
 import { app, bestShot, leave, now, send, useApp } from "./state";
 import { toki } from "./toki";
 

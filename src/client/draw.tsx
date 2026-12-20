@@ -9,7 +9,7 @@ import { DOODLES } from "../shared/doodles";
 import type { Twist } from "../shared/draw";
 import { Verdict, kindOf, opStrokes, verdict } from "../shared/match";
 import { Publish, openArt } from "./art";
-import { Board, Pad, Rules, Toolbar, Tool, resetBrush } from "./board";
+import { Board, Pad, Rules, Toolbar, Tool, brush, resetBrush } from "./board";
 import { GameMenu } from "./game";
 import { Key, lang, t } from "./i18n";
 import { loadMatcher, ready } from "./matcher";
@@ -175,7 +175,8 @@ export function Draw({ layout }: { layout: Layout }) {
   }, [round, c.id]);
   const elapsed = () => (clock.current ? Date.now() - clock.current : 0);
 
-  useEffect(() => { resetBrush(); setResult(null); setLive(null); setStarted(false); }, [pad]);
+  // Each try starts with the rule's first tool (the pen, where it is allowed).
+  useEffect(() => { resetBrush(); brush.tool = rules.tools[0]; setResult(null); setLive(null); setStarted(false); }, [pad]);
   useEffect(() => {
     if (ready) return;
     loadMatcher().then(() => setEye(""), () => setEye("fail"));

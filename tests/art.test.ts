@@ -52,3 +52,12 @@ describe("a drawing shared on Toki", () => {
     expect(artWord(art, "de")).toBe("Schmetterling");
   });
 });
+
+describe("a room's drawing", () => {
+  it("knows its word in both languages and its doodle kind", async () => {
+    const { roomWord } = await import("../src/shared/art");
+    expect(roomWord("Katze", "de")).toEqual({ words: ["cat", "Katze"], kind: "cat" });
+    expect(roomWord("cat", "en").kind).toBe("cat");
+    expect(roomWord("Glorbix", "en")).toEqual({ words: ["Glorbix"], kind: "" });
+  });
+});
