@@ -6,7 +6,7 @@ import {
   pointsFor, starsFor, starsOf,
 } from "../shared/challenges";
 import { DOODLES } from "../shared/doodles";
-import type { Twist } from "../shared/draw";
+import { H, Op, Twist, W } from "../shared/draw";
 import { Verdict, kindOf, opStrokes, verdict } from "../shared/match";
 import { Publish, openArt } from "./art";
 import { Board, Pad, Rules, Toolbar, Tool, brush, resetBrush } from "./board";
@@ -28,6 +28,9 @@ export function wordOf(cat: string): string {
 export const ruleName = (r: RuleId) => t(`rule.${r}.name` as Key);
 export const ruleHow = (r: RuleId) => t(`rule.${r}.how` as Key);
 const chapterName = (n: number) => t(`ch.c${n}` as Key);
+
+/** A drawing turned round (an upside-down challenge is published the right way up). */
+const turned = (ops: Op[]): Op[] => ops.map((o) => ({ ...o, p: o.p.map((v, i) => (i % 2 ? H : W) - v - (o.k === "f" ? 1 : 0)) }));
 
 export function startTask(c: Challenge, kind: Task["kind"] = "path", remixOf: string | null = null) {
   app.task = { c, kind, remixOf };
@@ -323,7 +326,7 @@ export function Draw({ layout }: { layout: Layout }) {
       {menu && <GameMenu v={null} onClose={() => setMenu(false)} />}
       {pub && (
         <Publish
-          ops={pad.sheet.ops} words={words} kind={kind >= 0 ? c.cat : ""} rule={c.rule} remixOf={task.remixOf}
+          ops={c.rule === "flip" ? turned(pad.sheet.ops) : pad.sheet.ops} words={words} kind={kind >= 0 ? c.cat : ""} rule={c.rule} remixOf={task.remixOf}
           onClose={() => setPub(false)}
         />
       )}
