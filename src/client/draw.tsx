@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   ALL, CHAPTERS, Challenge, MAX_STARS, RULES, RuleId, challengeOpen, chapterOpen, dailyPlan, dayNumber,
-  pointsFor, starsFor, starsOf,
+  pointsFor, rulesOf, starsFor, starsOf,
 } from "../shared/challenges";
 import { DOODLES } from "../shared/doodles";
 import { H, Op, Twist, W } from "../shared/draw";
@@ -27,6 +27,9 @@ export function wordOf(cat: string): string {
 }
 export const ruleName = (r: RuleId) => t(`rule.${r}.name` as Key);
 export const ruleHow = (r: RuleId) => t(`rule.${r}.how` as Key);
+/** The names and the how-to of all of a challenge's rules (two in the sixth chapter). */
+export const rulesName = (c: { rule: RuleId; and?: RuleId }) => rulesOf(c).map(ruleName).join(" + ");
+export const rulesHow = (c: { rule: RuleId; and?: RuleId }) => rulesOf(c).map(ruleHow).join(" ");
 const chapterName = (n: number) => t(`ch.c${n}` as Key);
 
 /** A drawing turned round (an upside-down challenge is published the right way up). */
@@ -43,7 +46,7 @@ export function openPath() { app.screen = "path"; touch(); }
 
 /** The tools and the twist of a rule. */
 const PEN: Tool[] = ["pen", "fill", "line", "rect", "ellipse"];
-function rulesFor(rule: RuleId): { rules: Rules; twist: Twist | null } {
+function ruleOne(rule: RuleId): { rules: Rules; twist: Twist | null } {
   const base = { colours: null, undo: true, clear: true };
   switch (rule) {
     case "line": return { rules: { ...base, tools: ["pen"], lines: 1 }, twist: null };
@@ -56,6 +59,26 @@ function rulesFor(rule: RuleId): { rules: Rules; twist: Twist | null } {
     case "blind": return { rules: { ...base, tools: ["pen", "line", "rect", "ellipse"], undo: false, hidden: true }, twist: null };
     default: return { rules: { ...base, tools: PEN }, twist: null };
   }
+}
+
+/** Two rules together: only the tools both leave, the fewer lines, the ink and the mirror of both. */
+function rulesFor(c: { rule: RuleId; and?: RuleId }): { rules: Rules; twist: Twist | null } {
+  const a = ruleOne(c.rule);
+  if (!c.and) return a;
+  const b = ruleOne(c.and);
+  const tools = a.rules.tools.filter((x) => b.rules.tools.includes(x));
+  const lines = a.rules.lines === undefined ? b.rules.lines : b.rules.lines === undefined ? a.rules.lines : Math.min(a.rules.lines, b.rules.lines);
+  const twists = [a.twist, b.twist].filter((x): x is Twist => !!x);
+  // Only one twist can run at a time; a mirror is carried by the rules, so it can go with another twist.
+  const twist = twists.find((x) => x.id !== "mirror") ?? twists[0] ?? null;
+  const mirror = twists.some((x) => x.id === "mirror") && twist?.id !== "mirror";
+  return {
+    rules: {
+      ...a.rules, tools, undo: a.rules.undo && b.rules.undo, clear: a.rules.clear && b.rules.clear,
+      hidden: a.rules.hidden || b.rules.hidden || undefined, mirror: mirror || undefined, ...(lines !== undefined ? { lines } : {}),
+    },
+    twist,
+  };
 }
 
 export function StarRow({ n, size = 20, of = 3 }: { n: number; size?: number; of?: number }) {
@@ -117,7 +140,7 @@ export function Path({ layout }: { layout: Layout }) {
               <div class="tiles">
                 {ch.list.map((c, i) => {
                   const ok = challengeOpen(saved.ch, c), s = saved.ch[c.id]?.s ?? 0;
-                  const fresh = !seen.has(c.rule) && c.rule !== "free";
+                  const fresh = !c.and && !seen.has(c.rule) && c.rule !== "free";
                   seen.add(c.rule);
                   return (
                     <button
@@ -131,7 +154,7 @@ export function Path({ layout }: { layout: Layout }) {
                       <i class="num">{i + 1}</i>
                       {fresh && <em class="new">{t("ch.newRule")}</em>}
                       <b>{wordOf(c.cat)}</b>
-                      <small>{ruleName(c.rule)}</small>
+                      <small>{rulesName(c)}</small>
                       {ok ? <StarRow n={s} size={15} /> : <Icon n="lock" size={16} />}
                     </button>
                   );
@@ -152,8 +175,8 @@ interface Result { v: Verdict; stars: number; points: number; best: boolean; ope
 export function Draw({ layout }: { layout: Layout }) {
   const a = useApp();
   const task = a.task!;
-  const c = task.c, kind = kindOf(c.cat), secs = RULES[c.rule].secs;
-  const { rules, twist } = useMemo(() => rulesFor(c.rule), [c.rule]);
+  const c = task.c, kind = kindOf(c.cat), secs = Math.min(...rulesOf(c).map((r) => RULES[r].secs)), all = rulesOf(c);
+  const { rules, twist } = useMemo(() => rulesFor(c), [c.rule, c.and]);
   const [round, setRound] = useState(0);
   const clock = useRef(0);
   const [started, setStarted] = useState(false);
@@ -185,13 +208,13 @@ export function Draw({ layout }: { layout: Layout }) {
     loadMatcher().then(() => setEye(""), () => setEye("fail"));
   }, [eye === "fail"]);
   useEffect(() => {
-    pad.sheet.setFade(c.rule === "fade" && !result ? () => elapsed() : null);
+    pad.sheet.setFade(all.includes("fade") && !result ? () => elapsed() : null);
     return () => pad.sheet.setFade(null);
-  }, [pad, result, c.rule]);
+  }, [pad, result, c.rule, c.and]);
 
   const judge = (): Verdict | null => {
     if (!ready || kind < 0) return null;
-    const strokes = opStrokes(pad.sheet.ops, c.rule === "flip");
+    const strokes = opStrokes(pad.sheet.ops, all.includes("flip"));
     if (!strokes.length) return null;
     return verdict(ready.probs(strokes), kind);
   };
@@ -217,12 +240,12 @@ export function Draw({ layout }: { layout: Layout }) {
       if (!timeUp) { toast(t("ch.empty")); return; }
     }
     const verdictNow = v ?? { p: 0, rank: 999, top: [] };
-    const stars = starsFor(verdictNow.rank, c.rule, verdictNow.p);
+    const stars = starsFor(verdictNow.rank, all, verdictNow.p);
     const points = v ? pointsFor(verdictNow.p, verdictNow.rank, 1 - elapsed() / (secs * 1000)) : 0;
     const before = starsOf(saved.ch), oldBest = task.kind === "path" ? saved.ch[c.id]?.p ?? 0 : saved.day.n === dayNumber() ? saved.day.best : 0;
     // The day it was started on counts, also when it is finished after midnight.
     if (task.kind === "daily") dailyDone(Number(c.id.slice(1)) || dayNumber(), stars, points);
-    challengeDone(c.id, c.rule, stars, points, task.kind === "path");
+    challengeDone(c.id, all, stars, points, task.kind === "path");
     const after = starsOf(saved.ch);
     const opened = CHAPTERS.find((ch) => before < ch.need && after >= ch.need)?.id ?? 0;
     sfx.reveal(stars > 0);
@@ -248,7 +271,7 @@ export function Draw({ layout }: { layout: Layout }) {
   const wide = layout.mode === "wide";
   const hasLines = pad.sheet.ops.some((o) => o.k !== "f" && o.k !== "x");
   const firstTime = !Object.keys(saved.ch).length && task.kind === "path";
-  const liveStars = live ? starsFor(live.rank, c.rule, live.p) : 0;
+  const liveStars = live ? starsFor(live.rank, all, live.p) : 0;
   // A soft ding when the drawing earns another star.
   const shownStars = useRef(0);
   useEffect(() => {
@@ -266,13 +289,13 @@ export function Draw({ layout }: { layout: Layout }) {
         <button class="ib" onClick={() => setMenu(true)} aria-label={t("menu.title")}><Icon n="dots" /></button>
       </div>
       <div class="stage">
-        <div class={`sheet-wrap ${result && c.rule === "flip" ? "turned" : ""} ${result ? "shown" : ""}`}>
+        <div class={`sheet-wrap ${result && all.includes("flip") ? "turned" : ""} ${result ? "shown" : ""}`}>
           <Board key={round} draw={!result && !!ready} twist={twist} own={pad} rules={rules} />
-          <button class="twist-tag" onClick={() => toast(ruleHow(c.rule))}><Icon n="bolt" size={15} /> {ruleName(c.rule)}</button>
+          <button class="twist-tag" onClick={() => toast(rulesHow(c))}><Icon n="bolt" size={15} /> {rulesName(c)}</button>
           {!started && !result && (
             <div class="prompt">
               <b>{t("ch.draw")}: {wordOf(c.cat)}</b>
-              <span>{ruleHow(c.rule)}</span>
+              <span>{rulesHow(c)}</span>
               <small>{firstTime ? t("ch.first") : t("ch.go")}</small>
             </div>
           )}
@@ -316,7 +339,7 @@ export function Draw({ layout }: { layout: Layout }) {
             <span class="sees">
               {live && live.top.length
                 ? <><small>{t("ch.sees")}</small> <b>{wordOf(DOODLES[live.top[0]][0])}</b></>
-                : <small>{started ? t("ch.seesNothing") : ruleName(c.rule)}</small>}
+                : <small>{started ? t("ch.seesNothing") : rulesName(c)}</small>}
             </span>
             <button class="btn primary" disabled={!ready || !started} onClick={() => finish()}><Icon n="check" /> {t("ch.done")}</button>
           </div>
@@ -326,7 +349,7 @@ export function Draw({ layout }: { layout: Layout }) {
       {menu && <GameMenu v={null} onClose={() => setMenu(false)} />}
       {pub && (
         <Publish
-          ops={c.rule === "flip" ? turned(pad.sheet.ops) : pad.sheet.ops} words={words} kind={kind >= 0 ? c.cat : ""} rule={c.rule} remixOf={task.remixOf}
+          ops={all.includes("flip") ? turned(pad.sheet.ops) : pad.sheet.ops} words={words} kind={kind >= 0 ? c.cat : ""} rule={c.rule} remixOf={task.remixOf}
           onClose={() => setPub(false)}
         />
       )}

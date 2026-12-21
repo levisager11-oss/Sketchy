@@ -32,7 +32,7 @@ const en = {
   "help.like": "Give a thumbs up to drawings you like. The best one gets a crown in the gallery.",
   "help.rooms": "Open a room for friends and share the link, or press “Play now” for a game with other players.",
   "help.solo": "Alone? In the solo run you guess doodles against the clock. A miss costs one of three lives.",
-  "help.challenges": "Or take on the draw challenges: draw a word under a silly rule, and the game itself gives up to three stars for how well it recognises your drawing.",
+  "help.challenges": "Or take on the draw challenges: draw a word under a silly rule, and the game itself gives up to three stars for how well it recognises your drawing: three if its first guess is your word, two if it is among its first five guesses, one for the first fifteen.",
   "help.art": "On Toki you can publish your best drawings, guess what other players drew and draw their words too.",
 
   "about.title": "About and privacy",
@@ -240,6 +240,7 @@ const en = {
   "ch.c3": "At home",
   "ch.c4": "Out and about",
   "ch.c5": "Tricky",
+  "ch.c6": "Mixed rules",
   "ch.need": "{n} stars open it",
   "ch.stars": "{n} of {max} stars",
   "ch.newRule": "New rule",
@@ -377,7 +378,7 @@ const de: Record<Key, string> = {
   "help.like": "Gib Zeichnungen, die dir gefallen, einen Daumen hoch. Die beste bekommt in der Galerie eine Krone.",
   "help.rooms": "Öffne einen Raum für Freunde und teile den Link, oder drücke „Jetzt spielen“ für eine Runde mit anderen.",
   "help.solo": "Allein? Im Solo-Lauf rätst du Kritzeleien gegen die Uhr. Ein Fehler kostet eines von drei Leben.",
-  "help.challenges": "Oder nimm die Zeichen-Aufgaben in Angriff: Zeichne ein Wort mit einer verrückten Regel, und das Spiel selbst gibt bis zu drei Sterne dafür, wie gut es deine Zeichnung erkennt.",
+  "help.challenges": "Oder nimm die Zeichen-Aufgaben in Angriff: Zeichne ein Wort mit einer verrückten Regel, und das Spiel selbst gibt bis zu drei Sterne dafür, wie gut es deine Zeichnung erkennt: drei, wenn sein erster Tipp dein Wort ist, zwei bei den ersten fünf Tipps, einen bei den ersten fünfzehn.",
   "help.art": "Auf Toki kannst du deine besten Zeichnungen veröffentlichen, erraten, was andere gezeichnet haben, und ihre Wörter selbst zeichnen.",
 
   "about.title": "Über das Spiel und Datenschutz",
@@ -585,6 +586,7 @@ const de: Record<Key, string> = {
   "ch.c3": "Zu Hause",
   "ch.c4": "Unterwegs",
   "ch.c5": "Knifflig",
+  "ch.c6": "Gemischte Regeln",
   "ch.need": "Öffnet bei {n} Sternen",
   "ch.stars": "{n} von {max} Sternen",
   "ch.newRule": "Neue Regel",

@@ -29,11 +29,13 @@ shared on Toki, and a solo run in which you guess doodles against the clock. In 
   down, fading ink, little ink, straight lines, boxes and circles, blind). The clock starts with the
   first line. The game's matcher (below) looks at the drawing while it grows and shows the stars it
   would give; "Done" (or the end of the time) settles them. Stars: 3 when the word is the matcher's
-  first thought, 2 in its first three, 1 in its first ten; rules that make drawing harder allow a
-  place or two more (`starsFor` in `src/shared/challenges.ts`). Points (at most 1000): 700 for how
+  first thought, 2 in its first five, 1 in its first fifteen; rules that make drawing harder allow a
+  place or two more (two rules together add up, at most three) (`starsFor` in `src/shared/challenges.ts`). Points (at most 1000): 700 for how
   sure the matcher is, up to 300 for time left when the word is its first thought.
-- The path: five chapters of six challenges (`CHAPTERS`), opened by stars (0, 8, 18, 30, 44 of
-  90). In a chapter, a challenge opens when the one before has a star (or three tries). Progress
+- The path: six chapters of six challenges (`CHAPTERS`), opened by stars (0, 8, 18, 30, 44, 60 of
+  108). The sixth, "Mixed rules", gives every challenge two rules (`rule` and `and`; `rulesFor` in
+  `draw.tsx` merges them: the tools both leave, the fewer lines, one ink/fade twist, mirror and blind
+  on top). In a chapter, a challenge opens when the one before has a star (or three tries). Progress
   is saved as `ch` (stars, best points and tries by challenge id), so keep the ids.
 - The drawing of the day: one word and rule for everyone, seeded by the day number (UTC,
   `dailyPlan`), never the same word two days running. Its points go to a day list on Toki.
@@ -159,7 +161,7 @@ it ends.
   | `challenge-start` | a draw challenge (or the drawing of the day) opens |
   | `challenge-done` | a challenge ends with at least one star |
   | `challenge-3-stars` | a challenge ends with three stars |
-  | `chapter-2`, `chapter-3`, `chapter-4`, `chapter-5` | the stars open that chapter |
+  | `chapter-2`, `chapter-3`, `chapter-4`, `chapter-5`, `chapter-6` | the stars open that chapter |
   | `path-done` | every challenge of the path has a star |
   | `daily-played` | the drawing of the day was finished |
   | `drawings-opened` | the players' drawings screen opens |

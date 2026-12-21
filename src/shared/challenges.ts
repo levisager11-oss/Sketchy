@@ -1,5 +1,5 @@
 // Draw challenges: a word to draw under a rule, judged by the game's own matcher (match.ts).
-// A path of five chapters with six challenges each, and a drawing of the day.
+// A path of six chapters with six challenges each, and a drawing of the day.
 import { kindOf } from "./match";
 
 /**
@@ -22,31 +22,43 @@ export const RULES: Record<RuleId, { secs: number; ease: number }> = {
 };
 export const RULE_IDS = Object.keys(RULES) as RuleId[];
 
-export interface Challenge { id: string; cat: string; rule: RuleId }
+/** A challenge has one rule, or (the sixth chapter) two that are played together: `rule` and `and`. */
+export interface Challenge { id: string; cat: string; rule: RuleId; and?: RuleId }
+/** All the rules of a challenge. */
+export const rulesOf = (c: { rule: RuleId; and?: RuleId }): RuleId[] => (c.and ? [c.rule, c.and] : [c.rule]);
 export interface Chapter { id: number; need: number; list: Challenge[] }
 
 /** The path. `need`: the stars that open the chapter. Keep the ids: saves keep stars by them. */
-const PATH: [need: number, words: [string, RuleId][]][] = [
+const PATH: [need: number, words: [string, RuleId, RuleId?][]][] = [
   [0, [["apple", "free"], ["house", "free"], ["ice cream", "three"], ["cloud", "quick"], ["umbrella", "line"], ["crown", "free"]]],
   [8, [["fish", "free"], ["snail", "mirror"], ["spider", "quick"], ["giraffe", "three"], ["butterfly", "mirror"], ["octopus", "fade"]]],
   [18, [["chair", "ruler"], ["mug", "ink"], ["headphones", "line"], ["envelope", "ruler"], ["light bulb", "fade"], ["hourglass", "ink"]]],
   [30, [["bus", "shapes"], ["sailboat", "flip"], ["ladder", "quick"], ["hot air balloon", "shapes"], ["The Eiffel Tower", "line"], ["tree", "flip"]]],
   [44, [["rainbow", "blind"], ["lollipop", "flip"], ["rollerskates", "three"], ["diamond", "blind"], ["windmill", "mirror"], ["tornado", "line"]]],
+  [60, [["pear", "mirror", "quick"], ["bucket", "ink", "mirror"], ["door", "ruler", "quick"], ["snowman", "line", "flip"], ["television", "fade", "shapes"], ["sword", "blind", "three"]]],
 ];
 
 export const CHAPTERS: Chapter[] = PATH.map(([need, words], c) => ({
-  id: c + 1, need, list: words.map(([cat, rule], i) => ({ id: `${c + 1}-${i + 1}`, cat, rule })),
+  id: c + 1, need, list: words.map(([cat, rule, and], i) => ({ id: `${c + 1}-${i + 1}`, cat, rule, ...(and ? { and } : {}) })),
 }));
 export const ALL: Challenge[] = CHAPTERS.flatMap((c) => c.list);
 export const MAX_STARS = ALL.length * 3;
 
-/** The stars a drawing earns: how far down the matcher's list the right kind is, and the rule. */
-export function starsFor(rank: number, rule: RuleId, p = 1): number {
-  const e = RULES[rule].ease;
+/** How much the rules together make drawing harder (two rules add up, at most 3 places). */
+export const easeOf = (rules: RuleId | RuleId[]): number =>
+  Math.min(3, [rules].flat().reduce((n, r) => n + RULES[r].ease, 0));
+
+/**
+ * The stars a drawing earns: how far down the matcher's list the right kind is (rank 0 is its first
+ * guess), and the rules. 3 stars: the first guess; 2: the first five; 1: the first fifteen. Hard
+ * rules allow a few places more (`ease`).
+ */
+export function starsFor(rank: number, rules: RuleId | RuleId[], p = 1): number {
+  const e = easeOf(rules);
   if (p < 0.002) return 0;
   if (rank <= e) return 3;
-  if (rank < 3 + 2 * e) return 2;
-  if (rank < 10 + 5 * e) return 1;
+  if (rank < 5 + 2 * e) return 2;
+  if (rank < 15 + 5 * e) return 1;
   return 0;
 }
 
