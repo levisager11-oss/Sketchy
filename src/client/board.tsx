@@ -94,7 +94,7 @@ export function linesDrawn(ops: Op[]): number {
  * What the drawer may do. A draw challenge sets its own: lines = at most this many lines,
  * hidden = the ink can't be seen until the end.
  */
-export interface Rules { tools: Tool[]; colours: string[] | null; undo: boolean; clear: boolean; lines?: number; hidden?: boolean }
+export interface Rules { tools: Tool[]; colours: string[] | null; undo: boolean; clear: boolean; lines?: number; hidden?: boolean; mirror?: boolean }
 
 /** The tools a twist leaves the drawer. */
 export function allowed(twist: Twist | null): Rules {
@@ -147,7 +147,7 @@ export function Board({ draw, twist, own, rules: given, onLine }: { draw: boolea
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
       // On a mirror turn everything lands on the other side.
-      return [twist?.id === "mirror" ? W - x : x, y];
+      return [twist?.id === "mirror" || rules.mirror ? W - x : x, y];
     };
     const flush = () => {
       timer = 0;

@@ -96,7 +96,7 @@ export const failCode = (e: unknown): string => {
 };
 
 /** A draw challenge is over. path: it is one of the path's (not the day's or a redraw). */
-export function challengeDone(id: string, rule: RuleId, stars: number, points: number, path: boolean) {
+export function challengeDone(id: string, rules: RuleId[], stars: number, points: number, path: boolean) {
   const before = starsOf(saved.ch);
   if (path) {
     const old = saved.ch[id] ?? { s: 0, p: 0, n: 0 };
@@ -107,11 +107,11 @@ export function challengeDone(id: string, rule: RuleId, stars: number, points: n
   if (stars >= 3) {
     toki.event("challenge-3-stars");
     toki.achievement("spot-on");
-    if (rule === "line") toki.achievement("one-liner");
-    if (rule === "mirror") toki.achievement("mirror-image");
-    if (rule === "quick") toki.achievement("speed-sketch");
-    if (rule === "flip") toki.achievement("upside-down");
-    if (rule === "blind") toki.achievement("blindfold");
+    if (rules.includes("line")) toki.achievement("one-liner");
+    if (rules.includes("mirror")) toki.achievement("mirror-image");
+    if (rules.includes("quick")) toki.achievement("speed-sketch");
+    if (rules.includes("flip")) toki.achievement("upside-down");
+    if (rules.includes("blind")) toki.achievement("blindfold");
   }
   if (!path) return;
   if (total > before) api()?.score?.(total, "stars");

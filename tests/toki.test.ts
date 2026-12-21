@@ -28,7 +28,7 @@ describe("what Toki is told about the game", () => {
   it("sends at most 20 stats moments, all listed in the readme", () => {
     const names = [...new Set([...source.matchAll(/event\("([a-z0-9-]+)"\)/g)].map((m) => m[1]))];
     // The chapters are sent as chapter-<number> (toki.ts).
-    names.push("chapter-2", "chapter-3", "chapter-4", "chapter-5");
+    names.push("chapter-2", "chapter-3", "chapter-4", "chapter-5", "chapter-6");
     expect(names.length).toBeLessThanOrEqual(20);
     const readme = readFileSync("README.md", "utf8");
     for (const n of names) expect(readme.includes(`\`${n}\``), n).toBe(true);
