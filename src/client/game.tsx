@@ -191,7 +191,7 @@ export function Game({ v, layout }: { v: View; layout: Layout }) {
   const guessing = v.phase === "draw" && !drawing && !mine?.guessed;
   const wide = layout.mode === "wide";
   useEffect(() => { resetBrush(); }, [v.turn, v.game]);
-  const typing = ownKeys(guessing, layout.tiny);
+  const typing = ownKeys(guessing);
 
   return (
     <div class={`game ${canDraw ? "drawer" : ""} ${typing ? "typing" : ""}`}>
@@ -211,7 +211,7 @@ export function Game({ v, layout }: { v: View; layout: Layout }) {
       {canDraw && <Toolbar twist={v.twist} compact={!wide || layout.w < 1140} />}
       <div class="side">
         <Feed />
-        <SayBox guessing={guessing} lang={v.set.lang} tiny={layout.tiny} />
+        <SayBox guessing={guessing} lang={v.set.lang} />
       </div>
       {menu && <GameMenu v={v} onClose={() => setMenu(false)} />}
     </div>

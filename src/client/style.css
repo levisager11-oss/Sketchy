@@ -651,10 +651,16 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
   .pop-head h2 { font-size: 20px; }
   .menu, .pl-menu { gap: 6px; }
   .menu .btn, .pl-menu .btn { min-height: 34px; padding: 3px 12px; font-size: 16px; }
-  .pl-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 10px; }
-  .pl-menu .av { grid-column: 1 / -1; width: 48px; height: 48px; }
+  .veil { padding: 6px calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl)); }
+  .sheet-pop { max-height: calc(var(--vh) - 12px); }
+  .pop-head { margin-bottom: 4px; }
+  /* A player's menu: the face beside the first button, the notes small. */
+  .pl-menu { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; }
+  .pl-menu > * { grid-column: 1 / -1; }
+  .pl-menu > .av { grid-column: 1; width: 40px; height: 40px; }
+  .pl-menu > .av + .btn { grid-column: 2; }
   .pl-menu .btn { line-height: 1.1; }
-  .pl-menu .hint { font-size: 13px; line-height: 1.15; }
+  .pl-menu .hint { font-size: 12px; line-height: 1.1; }
   .pop-foot .btn { min-height: 34px; padding: 3px 12px; }
   .sheet-pop > .hint { font-size: 13px; line-height: 1.2; }
   .sheet-pop textarea { height: 68px; }
@@ -691,7 +697,7 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
   [data-mode="squat"] .solo:not(.typing) .stage { grid-column: 1 / -1; width: auto; }
   [data-mode="squat"] .solo:not(.typing) .sheet-wrap.square { width: 100%; height: 100%; aspect-ratio: auto; }
   [data-mode="squat"] .solo:not(.typing) .paper canvas { visibility: hidden; }
-  [data-mode="squat"] .solo.typing .stage { width: min(calc(var(--vh) - 56px), max(calc(var(--vw) * 0.46), calc(var(--vw) - 180px))); }
+  [data-mode="squat"] .solo.typing:not(.ownkeys) .stage { width: min(calc(var(--vh) - 56px), max(calc(var(--vw) * 0.46), calc(var(--vw) - 180px))); }
   .solo-word, .solo-word .bw { flex-wrap: wrap; }
   .solo-word .blanks { flex-wrap: wrap; justify-content: center; }
 
@@ -707,11 +713,16 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
   [data-mode="squat"] .twist-card { padding: 1px 8px; }
   [data-mode="squat"] .twist-card b { font-size: 14px; }
   [data-mode="squat"] .over-card > .av { width: 44px; height: 44px; }
-  /* Picking: the twist's name only, so the three words stay in sight (its tag explains it while drawing). */
-  [data-mode="squat"] .twist-card:has(+ .choices) > span { display: none; }
+  /* Picking on a twist turn: the (still empty) sheet takes the whole height, so the twist's card
+     and the three words fit. */
+  [data-mode="squat"] .game .sheet-wrap:has(.twist-card) { height: 100cqh; aspect-ratio: auto; }
+  [data-mode="squat"] .twist-card span { font-size: 13px; line-height: 1.15; }
   [data-mode="squat"] .game.drawer .stage { width: min(calc((var(--vh) - 52px) * 4 / 3), calc(var(--vw) * 0.6), calc(var(--vw) - 150px)); }
   .game.drawer .side .say { display: none; }
   .say input { padding: 0 8px; font-size: 16px; }
+  /* Guessing with the phone's keyboard: the line gets the whole width, its two buttons go below. */
+  .say:has(> .ib:not(.go)) { flex-wrap: wrap; justify-content: space-between; }
+  .say:has(> .ib:not(.go)) input { order: -1; flex: 1 1 100%; }
 
   /* The top line: a little less round the word, so "Pick a word" still fits. */
   .top { gap: 6px; }
@@ -748,11 +759,39 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
   .gallery { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
 
   /* Drawing your face: smaller tools beside the circle. */
-  .av-edit { gap: 10px; }
+  [data-mode="squat"] .av-edit { gap: 10px; }
+  [data-mode="squat"] .av-pad { width: min(240px, calc(var(--vh) - 160px), calc(var(--vw) - 200px)); }
   .av-tools { gap: 6px; }
+  .av-tools .row { gap: 5px; }
   .av-tools .sw { width: 26px; height: 26px; }
   .av-tools .tb { width: 30px; height: 30px; }
   .av-tools .hint { font-size: 13px; line-height: 1.15; }
+
+  /* Guessing with the game's keyboard: it spans the whole width under a smaller sheet (or doodle),
+     with the players, the chat and the typed guess beside it. */
+  .game.typing, .solo.ownkeys { --keys: 121px; }
+  [data-mode="squat"] .game.typing {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "top top" "stage players" "stage feed" "stage typed" "keys keys";
+  }
+  [data-mode="squat"] .game.typing .stage { height: auto; width: min(calc((var(--vh) - 52px - var(--keys)) * 4 / 3), calc(var(--vw) * 0.6)); }
+  [data-mode="squat"] .solo.ownkeys {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 4px 10px;
+    grid-template-areas: "top top" "search search" "stage word" "stage typed" "keys keys";
+  }
+  [data-mode="squat"] .solo.ownkeys .top { grid-area: top; }
+  [data-mode="squat"] .solo.ownkeys .searching { grid-area: search; }
+  [data-mode="squat"] .solo.ownkeys .stage { grid-area: stage; height: auto; width: calc(var(--vh) - 56px - var(--keys)); }
+  .game.typing .side, .game.typing .say.own, .solo.ownkeys .side, .solo.ownkeys .say.own { display: contents; }
+  .game.typing .feed { grid-area: feed; }
+  .solo.ownkeys .solo-word { grid-area: word; align-self: end; }
+  .game.typing .typed, .solo.ownkeys .typed { grid-area: typed; }
+  .game.typing .keys, .solo.ownkeys .keys { grid-area: keys; }
+  .game.typing .key, .solo.ownkeys .key { height: 28px; }
+  .game.typing .strip .pl { width: 40px; }
+  .game.typing .strip .av { width: 26px; height: 26px; }
+  .game.typing .strip .who b { display: none; }
+  .game.typing .lk { height: 28px; min-width: 28px; padding: 0 5px; }
 }
 
 /* The narrowest phones: the result of a challenge gets a little more room beside the sheet. */
