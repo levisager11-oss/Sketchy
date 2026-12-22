@@ -7,11 +7,11 @@
   "controls_de": "Zeichne mit der Maus oder dem Finger und wähle Farben und Werkzeuge unter dem Blatt. In einer Aufgabe tippst du auf „Fertig“, wenn die Sterne passen. Tippe deinen Tipp und drücke Enter; auf dem Handy hat das Spiel eine eigene Tastatur.",
   "category": "other",
   "engine": "Preact",
-  "version": "2.0.1",
-  "update_title": "Kinder stars and a sixth chapter",
+  "version": "2.0.2",
+  "update_title": "Fits Toki's small window",
   "notes": [
-    "Stars are easier to get: two stars when your word is among the game's first five guesses, one star for the first fifteen",
-    "A sixth chapter, Mixed rules, with six challenges that combine two rules, like mirrored in 10 seconds or blind with three lines. It opens at 60 stars"
+    "In Toki's small window on phones you can now guess in rooms and in the solo run (with your phone's keyboard), and all colours, the room, the results and players' drawings fit on the screen",
+    "On phones, a tap beside a pop-up no longer also presses the button behind it, and the key for the phone's keyboard now stays switched in rooms"
   ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.webp", "shots/2.webp", "shots/3.webp", "shots/4.webp"],
