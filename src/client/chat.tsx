@@ -83,15 +83,19 @@ function Keys({ lang, onKey, onBack, onSend, onNative }: { lang: Lang; onKey: (c
   );
 }
 
+/** Guessing with the game's own keyboard (phones, unless the player chose the phone's, and not in Toki's small frame). */
+export const ownKeys = (guessing: boolean, tiny?: boolean) => isTouch && guessing && !saved.nativeKeys && !tiny;
+
 /**
  * The line to type in. guessing: the player is trying to find the word (then phones get the
  * built-in keyboard); otherwise it is plain chat. onSay may take the text instead of the room
- * (the solo run uses that).
+ * (the solo run uses that). tiny: Toki's small frame, where the built-in keyboard has no room
+ * (the phone's keyboard opens below the frame there instead).
  */
-export function SayBox({ guessing, lang, onSay, hint }: { guessing: boolean; lang: Lang; onSay?: (text: string) => void; hint?: string }) {
+export function SayBox({ guessing, lang, onSay, hint, tiny }: { guessing: boolean; lang: Lang; onSay?: (text: string) => void; hint?: string; tiny?: boolean }) {
   const [text, setText] = useState("");
   const [, bump] = useState(0);
-  const own = isTouch && guessing && !saved.nativeKeys;
+  const own = ownKeys(guessing, tiny);
   const say = (x: string) => {
     const s = x.trim();
     if (!s) return;
@@ -119,7 +123,7 @@ export function SayBox({ guessing, lang, onSay, hint }: { guessing: boolean; lan
   }
   return (
     <form class="say" onSubmit={(e) => { e.preventDefault(); say(text); }}>
-      {isTouch && guessing && (
+      {isTouch && guessing && !tiny && (
         <button type="button" class="ib" onClick={() => native(false)} aria-label={t("keys.own")}><Icon n="keys" /></button>
       )}
       <input

@@ -125,7 +125,7 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
 .help li { display: flex; gap: 10px; align-items: flex-start; }
 .about { display: grid; gap: 10px; font-size: 16px; }
 .toast {
-  position: fixed; left: 50%; bottom: calc(16px + var(--sb)); transform: translateX(-50%); z-index: 70; max-width: calc(var(--vw) * 0.92);
+  position: fixed; left: 50%; bottom: calc(16px + var(--sb)); transform: translateX(-50%); z-index: 70; max-width: calc(var(--vw) * 0.92); pointer-events: none;
   padding: 8px 18px; background: var(--ink); color: var(--paper); border-radius: var(--wob); text-align: center; animation: drop 0.15s ease-out;
 }
 .banner { position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding: 3px; background: var(--red); color: #fff; text-align: center; }
@@ -645,6 +645,126 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
   .draw .card.result .btn .ic { width: 16px; height: 16px; }
   .draw .toolbar { justify-content: center; }
   .draw .prompt span { display: none; }
+
+  /* Pop-up sheets: less round their buttons, so a menu fits without scrolling. */
+  .sheet-pop { padding: 6px 12px 8px; }
+  .pop-head h2 { font-size: 20px; }
+  .menu, .pl-menu { gap: 6px; }
+  .menu .btn, .pl-menu .btn { min-height: 34px; padding: 3px 12px; font-size: 16px; }
+  .pl-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 10px; }
+  .pl-menu .av { grid-column: 1 / -1; width: 48px; height: 48px; }
+  .pl-menu .btn { line-height: 1.1; }
+  .pl-menu .hint { font-size: 13px; line-height: 1.15; }
+  .pop-foot .btn { min-height: 34px; padding: 3px 12px; }
+  .sheet-pop > .hint { font-size: 13px; line-height: 1.2; }
+  .sheet-pop textarea { height: 68px; }
+  .sheet-pop .check { margin-top: 4px; }
+
+  /* Publishing: the picture beside its name, the buttons in sight. */
+  .publish { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 6px 10px; }
+  .publish img { grid-row: 1; width: auto; height: 72px; max-height: none; }
+  .publish .field { grid-column: 2; grid-row: 1; }
+  .publish .hint, .publish .pop-foot { grid-column: 1 / -1; }
+  .publish .hint { font-size: 14px; line-height: 1.15; }
+  .publish .pop-foot { margin-top: 0; }
+
+  /* A drawing of a player: the picture on the left, guessing and the buttons on the right. */
+  .viewer { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(6, auto) minmax(0, 1fr); align-items: start; justify-items: stretch; gap: 6px 10px; }
+  .viewer > * { grid-column: 2; }
+  .viewer > .paper, .viewer > .keep { grid-column: 1; grid-row: 1 / -1; }
+  .viewer .paper, .viewer .keep { width: min(calc((var(--vw) - 54px) * 0.5), calc(var(--vw) - 204px), calc((var(--vh) - 96px) * 4 / 3)); }
+  .viewer .keep { max-height: none; }
+  .viewer-info { justify-content: flex-start; gap: 2px 6px; font-size: 13px; line-height: 1.2; }
+  .viewer-info .tag { padding: 0 6px; font-size: 13px; }
+  .viewer .pop-foot { flex-direction: column; align-items: stretch; margin-top: 0; gap: 4px; }
+  .viewer .pop-foot .btn { justify-content: flex-start; min-height: 30px; padding: 2px 6px; gap: 5px; font-size: 15px; line-height: 1.1; text-align: left; }
+  .viewer .pop-foot .btn .ic { width: 18px; height: 18px; }
+  .viewer .pop-foot .hint { font-size: 13px; }
+  .viewer .guessrow { width: 100%; gap: 6px; }
+  .viewer .guessrow input { height: 36px; padding: 0 8px; }
+  .viewer .guessrow .btn { min-height: 36px; }
+  .viewer .loading, .viewer .right { justify-self: start; }
+  .viewer .right { font-size: 15px; line-height: 1.15; }
+  .viewer .wrong { font-size: 14px; }
+
+  /* The solo run: before and after a run the card has the whole width. */
+  [data-mode="squat"] .solo:not(.typing) .stage { grid-column: 1 / -1; width: auto; }
+  [data-mode="squat"] .solo:not(.typing) .sheet-wrap.square { width: 100%; height: 100%; aspect-ratio: auto; }
+  [data-mode="squat"] .solo:not(.typing) .paper canvas { visibility: hidden; }
+  [data-mode="squat"] .solo.typing .stage { width: min(calc(var(--vh) - 56px), max(calc(var(--vw) * 0.46), calc(var(--vw) - 180px))); }
+  .solo-word, .solo-word .bw { flex-wrap: wrap; }
+  .solo-word .blanks { flex-wrap: wrap; justify-content: center; }
+
+  /* A turn: the word to pick under each other, with its stars below; the drawer's chat line
+     makes way for the tools (the feed still shows the guesses). */
+  .over-card { padding: 4px; }
+  [data-mode="squat"] .choices { gap: 4px; }
+  [data-mode="squat"] .btn.choice { flex-direction: column; justify-content: center; gap: 0; min-height: 0; padding: 1px 10px; }
+  [data-mode="squat"] .btn.choice b { font-size: 16px; line-height: 1.05; }
+  [data-mode="squat"] .btn.choice span { font-size: 12px; line-height: 1; }
+  .twist-tag { left: 5px; top: 5px; padding: 0 7px; font-size: 13px; }
+  .draw .twist-tag { top: auto; bottom: 5px; }
+  [data-mode="squat"] .twist-card { padding: 1px 8px; }
+  [data-mode="squat"] .twist-card b { font-size: 14px; }
+  [data-mode="squat"] .over-card > .av { width: 44px; height: 44px; }
+  /* Picking: the twist's name only, so the three words stay in sight (its tag explains it while drawing). */
+  [data-mode="squat"] .twist-card:has(+ .choices) > span { display: none; }
+  [data-mode="squat"] .game.drawer .stage { width: min(calc((var(--vh) - 52px) * 4 / 3), calc(var(--vw) * 0.6), calc(var(--vw) - 150px)); }
+  .game.drawer .side .say { display: none; }
+  .say input { padding: 0 8px; font-size: 16px; }
+
+  /* The top line: a little less round the word, so "Pick a word" still fits. */
+  .top { gap: 6px; }
+  .round { font-size: 13px; }
+  .clock { min-width: 52px; padding: 2px 6px; gap: 3px; }
+  .top .say-top { font-size: 17px; }
+
+  /* The room before and after a game: one column beside the chat, smaller faces, and the start
+     (or who starts it) right under the number of players. */
+  .lobby-main, .ending-main { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-right: 4px; }
+  .lobby .card, .ending .card { padding: 8px 10px; }
+  .lobby .card h3 { font-size: 18px; }
+  .lobby-main > .card:first-child { display: flex; flex-direction: column; }
+  .lobby-main > .card:first-child > :not(h3) { order: 2; }
+  .lobby-main > .card:first-child > .startbox, .lobby-main > .card:first-child > .waiting, .lobby-main > .card:first-child > .hint { order: 1; margin: 6px 0 0; }
+  .ending-main > .card:first-child { display: flex; flex-direction: column; }
+  .ending-main > .card:first-child > .rest { order: 2; }
+  .startbox .btn.big, .waiting .btn { gap: 8px; padding: 4px 12px; min-height: 36px; }
+  .waiting { gap: 4px; }
+  .waiting h3 { font-size: 16px; }
+  .waiting .hint { font-size: 13px; line-height: 1.15; }
+  .faces { gap: 6px 4px; margin: 6px 0; }
+  .facecard { width: 56px; }
+  .facecard .av { width: 44px; height: 44px; }
+  .facecard b { font-size: 13px; }
+  .settings .seg button { flex: 0 1 auto; white-space: normal; padding: 3px 8px; font-size: 15px; line-height: 1.05; }
+  .field { margin: 6px 0; }
+  .podium { gap: 4px; }
+  .pod { flex: 1 1 0; min-width: 0; }
+  .pod .av { width: 44px; height: 44px; }
+  .pod.gold .av { width: 54px; height: 54px; }
+  .rest { padding-left: 22px; }
+  .rest li span { min-width: 0; margin-right: 8px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+
+  /* Drawing your face: smaller tools beside the circle. */
+  .av-edit { gap: 10px; }
+  .av-tools { gap: 6px; }
+  .av-tools .sw { width: 26px; height: 26px; }
+  .av-tools .tb { width: 30px; height: 30px; }
+  .av-tools .hint { font-size: 13px; line-height: 1.15; }
+}
+
+/* The narrowest phones: the result of a challenge gets a little more room beside the sheet. */
+@media (max-width: 359px) and (max-height: 440px) {
+  [data-mode="squat"] .draw.done .stage { width: min(calc((var(--vh) - 52px) * 4 / 3), calc(var(--vw) - 168px)); }
+}
+
+/* Low and narrow (a phone on its side, Toki's small frame): the toolbar beside the sheet is
+   narrower than its pop-ups, which open at the top right of the screen instead. */
+@media (max-width: 819px) and (max-height: 439px) {
+  [data-mode="squat"] .toolbar { position: static; }
+  [data-mode="squat"] .tool-pop { top: 6px; right: calc(8px + var(--sr)); bottom: auto; left: auto; }
 }
 
 /* Toki's small frame on a phone, before the player makes it fill the screen. */
@@ -657,6 +777,11 @@ textarea { height: auto; padding: 8px 12px; width: 100%; resize: vertical; borde
 .tiny .btn.big b { font-size: 16px; }
 .tiny .art-btn { display: none; }
 .tiny .home { padding: 4px 8px; }
+.joinrow .btn .ic { display: none; }
+.tiny .joinrow .btn { width: 42px; min-height: 34px; padding: 0; }
+.tiny .joinrow .btn .ic { display: block; }
+.tiny .joinrow .btn span { display: none; }
+.tiny .joinrow input { height: 36px; padding: 0 8px; }
 
 @keyframes drop { from { opacity: 0; margin-top: -10px; } }
 @keyframes blink { 50% { opacity: 0; } }

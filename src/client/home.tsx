@@ -122,7 +122,7 @@ export function Home({ layout }: { layout: Layout }) {
           )}
           <form class="joinrow" onSubmit={(e) => { e.preventDefault(); join(); }}>
             <input value={code} maxLength={8} placeholder={t("home.code")} autocomplete="off" autocapitalize="characters" spellcheck={false} onInput={(e) => setCode((e.target as HTMLInputElement).value.toUpperCase())} />
-            <button class="btn">{t("home.join")}</button>
+            <button class="btn" aria-label={t("home.join")}><Icon n="play" /><span>{t("home.join")}</span></button>
           </form>
         </div>
         <div class="home-foot">
