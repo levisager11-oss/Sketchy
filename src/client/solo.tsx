@@ -208,7 +208,7 @@ export function Solo({ layout }: { layout: Layout }) {
             {d && stage !== "load" ? (stage === "play" ? <Blanks mask={mask} /> : <span class={`word ${stage === "hit" ? "got" : "shown"}`}>{d.answer}</span>) : <span class="hint">…</span>}
             {note && <em>{note === "close" ? t("solo.close") : t("solo.nope")}</em>}
           </div>
-          <SayBox guessing lang={lang()} onSay={guess} hint={t("solo.type")} />
+          <SayBox guessing lang={lang()} onSay={guess} hint={t("solo.type")} tiny={layout.tiny} />
         </div>
       )}
       {menu && <GameMenu v={null} onClose={() => setMenu(false)} />}

@@ -170,4 +170,8 @@ it ends.
 - Achievements: see `toki.json`.
 - Play together: the game tells Toki its room code, reads `?room=CODE` from invite links and
   opens a room when Toki asks for one. Inside Toki it uses the player's Toki name.
+- On a phone, Toki first shows the game in a small frame of about 390 x 291 (320 x 291 on the
+  narrowest phones). The `(max-width: 560px) and (max-height: 440px)` rules in `style.css` and
+  `layout.tiny` (`parts.tsx`) are for it: everything fits there, and guesses are typed with the
+  phone's keyboard, as the game's own keyboard has no room in it.
 - Pushes to `main` publish the game on Toki (`.github/workflows/toki.yml`).

@@ -4,7 +4,7 @@ import { LEVEL_BONUS } from "../shared/words";
 import type { View } from "../shared/room";
 import { Avatar } from "./avatar";
 import { Board, Toolbar, resetBrush } from "./board";
-import { Feed, SayBox } from "./chat";
+import { Feed, SayBox, ownKeys } from "./chat";
 import { Key, t } from "./i18n";
 import { Icon, Layout, Modal, isTouch, useTick } from "./parts";
 import { Players } from "./players";
@@ -191,10 +191,10 @@ export function Game({ v, layout }: { v: View; layout: Layout }) {
   const guessing = v.phase === "draw" && !drawing && !mine?.guessed;
   const wide = layout.mode === "wide";
   useEffect(() => { resetBrush(); }, [v.turn, v.game]);
-  const ownKeys = guessing && isTouch && !saved.nativeKeys;
+  const typing = ownKeys(guessing, layout.tiny);
 
   return (
-    <div class={`game ${canDraw ? "drawer" : ""} ${ownKeys ? "typing" : ""}`}>
+    <div class={`game ${canDraw ? "drawer" : ""} ${typing ? "typing" : ""}`}>
       <TopBar v={v} onMenu={() => setMenu(true)} />
       <Players v={v} strip={!wide} />
       <div class="stage">
@@ -211,7 +211,7 @@ export function Game({ v, layout }: { v: View; layout: Layout }) {
       {canDraw && <Toolbar twist={v.twist} compact={!wide || layout.w < 1140} />}
       <div class="side">
         <Feed />
-        <SayBox guessing={guessing} lang={v.set.lang} />
+        <SayBox guessing={guessing} lang={v.set.lang} tiny={layout.tiny} />
       </div>
       {menu && <GameMenu v={v} onClose={() => setMenu(false)} />}
     </div>

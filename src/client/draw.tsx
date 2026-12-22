@@ -281,7 +281,7 @@ export function Draw({ layout }: { layout: Layout }) {
   const words = kind >= 0 ? [DOODLES[kind][1][0], DOODLES[kind][2][0]] : [c.cat];
 
   return (
-    <div class={`draw ${layout.mode}`}>
+    <div class={`draw ${layout.mode} ${result ? "done" : ""}`}>
       <div class="top">
         <button class="ib" onClick={back} aria-label={t("ch.map")}><Icon n="back" /></button>
         <div class="mid"><span class="word"><small>{t("ch.draw")}</small>{wordOf(c.cat)}</span></div>

@@ -1,6 +1,6 @@
 // Small pieces every screen uses: icons, pop-up sheets, the layout the screen has room for.
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 // Icons, drawn like the rest: a felt-tip line, a little off.
 const ICONS: Record<string, string> = {
@@ -58,8 +58,13 @@ export function Icon({ n, size = 22 }: { n: string; size?: number }) {
   );
 }
 
-/** A sheet of paper over the screen. Closes on the cross, on Escape and on a tap beside it. */
+/**
+ * A sheet of paper over the screen. Closes on the cross, on Escape and on a tap beside it. The tap
+ * closes it with its own click: closed on the press, the click that follows landed on whatever lay
+ * under the sheet (a tap beside the menu also pressed "Join" on the start screen).
+ */
 export function Modal({ title, onClose, children, wide }: { title?: string; onClose?: () => void; children: ComponentChildren; wide?: boolean }) {
+  const beside = useRef(false);
   useEffect(() => {
     if (!onClose) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -67,7 +72,12 @@ export function Modal({ title, onClose, children, wide }: { title?: string; onCl
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
   return (
-    <div class="veil" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
+    <div
+      class="veil"
+      // Only a tap that also began beside the sheet: a line drawn on the sheet may end beside it.
+      onPointerDown={(e) => { beside.current = e.target === e.currentTarget; }}
+      onClick={(e) => { if (beside.current && e.target === e.currentTarget) onClose?.(); beside.current = false; }}
+    >
       <div class={`sheet-pop ${wide ? "wide" : ""}`} role="dialog" aria-label={title}>
         {(title || onClose) && (
           <div class="pop-head">
