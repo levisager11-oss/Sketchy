@@ -45,9 +45,22 @@ const ROWS: Record<Lang, string[]> = {
   de: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"],
 };
 
+/**
+ * When a key of the game's keyboard was last pressed. The keys work on the press; the tap's own
+ * click comes a moment later and must not press what the key has just put under the finger (the
+ * switch back to the game's keyboard, or the chat line after a right guess).
+ */
+let pressedAt = 0;
+window.addEventListener("click", (e) => {
+  if (Date.now() - pressedAt > 500 || (e.target as Element | null)?.closest?.(".key")) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+
 function Keys({ lang, onKey, onBack, onSend, onNative }: { lang: Lang; onKey: (ch: string) => void; onBack: () => void; onSend: () => void; onNative?: () => void }) {
   const press = (fn: () => void) => (e: PointerEvent) => {
     e.preventDefault();
+    pressedAt = Date.now();
     try { navigator.vibrate?.(6); } catch { /* not on this phone */ }
     fn();
   };
