@@ -7,11 +7,11 @@
   "controls_de": "Zeichne mit der Maus oder dem Finger und wähle Farben und Werkzeuge unter dem Blatt. In einer Aufgabe tippst du auf „Fertig“, wenn die Sterne passen. Tippe deinen Tipp und drücke Enter; auf dem Handy hat das Spiel eine eigene Tastatur.",
   "category": "other",
   "engine": "Preact",
-  "version": "2.0.2",
-  "update_title": "Fits Toki's small window",
+  "version": "2.0.3",
+  "update_title": "The game's keyboard in the small window",
   "notes": [
-    "In Toki's small window on phones you can now guess in rooms and in the solo run (with your phone's keyboard), and all colours, the room, the results and players' drawings fit on the screen",
-    "On phones, a tap beside a pop-up no longer also presses the button behind it, and the key for the phone's keyboard now stays switched in rooms"
+    "In Toki's small window on phones you guess with the game's own keyboard again, now across the whole width under a smaller drawing. The key for your phone's keyboard still works",
+    "On the narrowest phones, picking a word on a twist turn, a player's menu and drawing your face fit without scrolling"
   ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.webp", "shots/2.webp", "shots/3.webp", "shots/4.webp"],
