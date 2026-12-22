@@ -46,13 +46,18 @@ const ROWS: Record<Lang, string[]> = {
 };
 
 /**
- * When a key of the game's keyboard was last pressed. The keys work on the press; the tap's own
- * click comes a moment later and must not press what the key has just put under the finger (the
- * switch back to the game's keyboard, or the chat line after a right guess).
+ * The keys of the game's keyboard work on the press; the tap's own click comes a moment later and
+ * must not press what the key has just put under the finger (the switch back to the game's
+ * keyboard, or the chat line after a right guess). keyTap: the last press was on a key, so the
+ * next click (if it comes soon) is that tap's own. Any other tap starts with a press of its own.
  */
-let pressedAt = 0;
+let keyTap = false, pressedAt = 0;
+const onKey = (e: Event) => !!(e.target as Element | null)?.closest?.(".key");
+window.addEventListener("pointerdown", (e) => { keyTap = onKey(e); }, true);
 window.addEventListener("click", (e) => {
-  if (Date.now() - pressedAt > 500 || (e.target as Element | null)?.closest?.(".key")) return;
+  if (!keyTap || onKey(e)) return;
+  keyTap = false;
+  if (Date.now() - pressedAt > 1000) return;
   e.preventDefault();
   e.stopPropagation();
 }, true);
@@ -83,19 +88,18 @@ function Keys({ lang, onKey, onBack, onSend, onNative }: { lang: Lang; onKey: (c
   );
 }
 
-/** Guessing with the game's own keyboard (phones, unless the player chose the phone's, and not in Toki's small frame). */
-export const ownKeys = (guessing: boolean, tiny?: boolean) => isTouch && guessing && !saved.nativeKeys && !tiny;
+/** Guessing with the game's own keyboard (phones, unless the player chose the phone's). */
+export const ownKeys = (guessing: boolean) => isTouch && guessing && !saved.nativeKeys;
 
 /**
  * The line to type in. guessing: the player is trying to find the word (then phones get the
  * built-in keyboard); otherwise it is plain chat. onSay may take the text instead of the room
- * (the solo run uses that). tiny: Toki's small frame, where the built-in keyboard has no room
- * (the phone's keyboard opens below the frame there instead).
+ * (the solo run uses that).
  */
-export function SayBox({ guessing, lang, onSay, hint, tiny }: { guessing: boolean; lang: Lang; onSay?: (text: string) => void; hint?: string; tiny?: boolean }) {
+export function SayBox({ guessing, lang, onSay, hint }: { guessing: boolean; lang: Lang; onSay?: (text: string) => void; hint?: string }) {
   const [text, setText] = useState("");
   const [, bump] = useState(0);
-  const own = ownKeys(guessing, tiny);
+  const own = ownKeys(guessing);
   const say = (x: string) => {
     const s = x.trim();
     if (!s) return;
@@ -123,7 +127,7 @@ export function SayBox({ guessing, lang, onSay, hint, tiny }: { guessing: boolea
   }
   return (
     <form class="say" onSubmit={(e) => { e.preventDefault(); say(text); }}>
-      {isTouch && guessing && !tiny && (
+      {isTouch && guessing && (
         <button type="button" class="ib" onClick={() => native(false)} aria-label={t("keys.own")}><Icon n="keys" /></button>
       )}
       <input

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { DOODLES, DoodleRow } from "../shared/doodles";
 import { close, fold, same } from "../shared/text";
-import { SayBox } from "./chat";
+import { SayBox, ownKeys } from "./chat";
 import { drawDoodle, loadDoodles, unpackDoodle } from "./doodle";
 import { Blanks, GameMenu } from "./game";
 import { lang, t } from "./i18n";
@@ -158,7 +158,7 @@ export function Solo({ layout }: { layout: Layout }) {
   const mask = d ? [...d.answer].map((ch, i) => (!/\p{L}/u.test(ch) || d.shown.includes(i) || stage !== "play" ? ch : "_")).join("") : "";
 
   return (
-    <div class={`solo ${layout.mode} ${playing ? "typing" : ""}`}>
+    <div class={`solo ${layout.mode} ${playing ? "typing" : ""} ${playing && ownKeys(true) ? "ownkeys" : ""}`}>
       <div class="top">
         <button class="ib" onClick={goHome} aria-label={t("back")}><Icon n="back" /></button>
         <div class="lives" aria-label={t("solo.lives", { n: r.lives })}>
@@ -208,7 +208,7 @@ export function Solo({ layout }: { layout: Layout }) {
             {d && stage !== "load" ? (stage === "play" ? <Blanks mask={mask} /> : <span class={`word ${stage === "hit" ? "got" : "shown"}`}>{d.answer}</span>) : <span class="hint">…</span>}
             {note && <em>{note === "close" ? t("solo.close") : t("solo.nope")}</em>}
           </div>
-          <SayBox guessing lang={lang()} onSay={guess} hint={t("solo.type")} tiny={layout.tiny} />
+          <SayBox guessing lang={lang()} onSay={guess} hint={t("solo.type")} />
         </div>
       )}
       {menu && <GameMenu v={null} onClose={() => setMenu(false)} />}
